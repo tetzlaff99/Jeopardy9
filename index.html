@@ -5,21 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060A18">
-<title>Jeopardy · Jahresabschluss Chemie 11</title>
+<title>Jeopardy · Weihnachtsquiz</title>
+<meta name="claude:search" content="Großes Jeopardy-Quizboard für den Unterricht mit sechs Boards aus Schulfächern, Popkultur und Weihnachten, Schätzfragen, Emoji-Rätseln, Buchstabensalat und Doppelt-Feldern für bis zu acht Teams. Glasoptik auf dunklem Hintergrund mit farbigen Feldern und Punkteständen.">
 <style>
 :root{
-  --base:#060A18; --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.10); --line:rgba(255,255,255,.13);
-  --txt:#EEF3FB; --mut:#98A8C4; --ora:#FF7A3D; --yel:#FFD34D; --grn:#2EE59D; --red:#FF4D6D; --cy:#4FC3F7; --vio:#A78BFA;
+  --base:#060A18; --glass2:rgba(255,255,255,.10); --line:rgba(255,255,255,.13);
+  --txt:#EEF3FB; --mut:#98A8C4; --ora:#FF7A3D; --yel:#FFD34D; --grn:#2EE59D; --red:#FF4D6D; --cy:#4FC3F7;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;color:var(--txt);background:var(--base);
   font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;touch-action:manipulation}
 body{overflow-x:hidden}
 button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+input{font:inherit}
 
-/* ===== Hintergrund ===== */
+/* Hintergrund */
 #bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .blob{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
 .b1{background:radial-gradient(circle,#FF6A2B 0%,transparent 65%);top:-25vmax;left:-15vmax}
@@ -29,14 +30,10 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulat
 .grid{position:absolute;inset:0;opacity:.35;
   background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
   background-size:56px 56px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
-.atom{position:absolute;opacity:.16;animation:float 18s ease-in-out infinite alternate}
-.atom svg{width:100%;height:100%}
-.atom .orb{transform-origin:50px 50px;animation:spin 9s linear infinite}
-.atom .orb2{animation-duration:13s;animation-direction:reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes float{to{transform:translateY(-4vh) rotate(8deg)}}
+.fl{position:absolute;font-weight:900;opacity:.09;animation:float 18s ease-in-out infinite alternate;line-height:1}
+@keyframes float{to{transform:translateY(-4vh) rotate(10deg)}}
 
-/* ===== Grundgerüst ===== */
+/* Grundgerüst */
 .screen{position:relative;z-index:1;display:none;min-height:100vh;min-height:100dvh;padding:clamp(10px,2.2vh,24px) clamp(12px,2.4vw,36px)}
 .screen.active{display:flex;flex-direction:column}
 #board.active,#question.active{height:100vh;height:100dvh;overflow:hidden}
@@ -47,10 +44,10 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,2.6vw,44px)}
 .btn{border-radius:14px;padding:12px 20px;font-weight:800;font-size:clamp(14px,1.1vw,18px);background:var(--glass2);border:1px solid var(--line);transition:transform .12s,background .15s}
 .btn:active{transform:scale(.96)}
 .btn:hover{background:rgba(255,255,255,.16)}
-.btn.ora{background:linear-gradient(135deg,#FF9A5A,#F0541E);border:0;box-shadow:0 8px 26px rgba(255,122,61,.35)}
+.btn.ora,.btn.on{background:linear-gradient(135deg,#FF9A5A,#F0541E);border-color:transparent;box-shadow:0 8px 26px rgba(255,122,61,.35)}
 .btn:disabled{opacity:.35;cursor:default}
 
-/* ===== Setup ===== */
+/* Start */
 #setup{align-items:center;justify-content:center;gap:clamp(12px,2.4vh,26px)}
 .hero{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap;justify-content:center;text-align:left}
 .hero h1{font-size:clamp(36px,5.2vw,86px);line-height:.95;letter-spacing:-.02em;
@@ -60,34 +57,39 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,2.6vw,44px)}
   font-weight:900;font-size:clamp(22px,2.2vw,36px);border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);
   box-shadow:0 0 24px color-mix(in srgb,var(--c) 35%,transparent)}
 .el small{position:absolute;top:4px;left:6px;font-size:clamp(8px,.7vw,11px);font-weight:700;opacity:.85}
-.panel{width:min(980px,100%);padding:clamp(16px,2.4vw,30px)}
+.panel{width:min(1000px,100%);padding:clamp(16px,2.4vw,30px)}
 .phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
 .phead b{font-size:clamp(16px,1.4vw,22px)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{width:clamp(38px,3vw,48px);height:clamp(38px,3vw,48px);border-radius:12px;background:var(--glass2);border:1px solid var(--line);font-weight:800;font-size:18px}
 .seg button.on{background:linear-gradient(135deg,#FF9A5A,#F0541E);border-color:transparent}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
 .trow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .tdot{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:0 0 14px var(--c);background:var(--c)}
-.trow input{flex:1;min-width:0;background:transparent;border:0;color:var(--txt);font:inherit;font-size:clamp(16px,1.3vw,20px);font-weight:700;outline:none}
+.trow input{flex:1;min-width:0;background:transparent;border:0;color:var(--txt);font-size:clamp(16px,1.3vw,20px);font-weight:700;outline:none}
 .trow input::placeholder{color:#6F84A3}
 .opts{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:16px;color:var(--mut);font-size:clamp(13px,1vw,16px)}
 .opts select{background:#0E1730;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+.penhint{margin-top:8px;color:var(--yel);font-size:clamp(12px,.95vw,15px);font-weight:700}
 label.ck{display:flex;gap:8px;align-items:center;cursor:pointer}
 label.ck input{width:20px;height:20px;accent-color:var(--ora)}
 .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
 .foot .btn{font-size:clamp(16px,1.3vw,20px);padding:14px 26px}
 
-/* ===== Board ===== */
+/* Board */
 .top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:clamp(8px,1.4vh,16px);flex-wrap:wrap}
 .turn{display:flex;align-items:center;gap:12px}
-.chip{padding:6px 18px;border-radius:30px;font-weight:900;font-size:clamp(16px,1.8vw,30px);color:#0A1020;box-shadow:0 0 26px color-mix(in srgb,var(--c) 55%,transparent);background:var(--c)}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools .btn{padding:10px 14px}
+.chip{padding:6px 18px;border-radius:30px;font-weight:900;font-size:clamp(16px,1.8vw,30px);color:#0A1020;box-shadow:0 0 26px color-mix(in srgb,var(--c) 55%,transparent);background:var(--c);white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools .btn{padding:9px 13px;font-size:clamp(12px,.95vw,16px)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.tabs .btn{border:0;background:transparent;box-shadow:none}
+.tabs .btn.on{background:linear-gradient(135deg,#FF9A5A,#F0541E)}
 #grid{flex:1;display:grid;gap:clamp(5px,1vh,12px) clamp(5px,.8vw,12px);min-height:0}
-.cat{border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;
+.cat{border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;
   font-size:clamp(11px,1.25vw,21px);line-height:1.12;padding:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);
   border-bottom:4px solid var(--c);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cat small{display:block;font-size:clamp(9px,.75vw,13px);font-weight:700;color:var(--mut);margin-top:3px}
 .tile{position:relative;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;
   font-size:clamp(20px,min(2.8vw,5vh),52px);color:#fff;min-height:0;overflow:hidden;
   background:linear-gradient(150deg,color-mix(in srgb,var(--c) 88%,#fff 12%),color-mix(in srgb,var(--c) 62%,#000 38%));
@@ -96,14 +98,15 @@ label.ck input{width:20px;height:20px;accent-color:var(--ora)}
 .tile:hover::after{transform:translateX(120%)}
 .tile:hover{transform:translateY(-3px)}
 .tile:active{transform:scale(.96)}
+.tile .ic{position:absolute;top:4px;right:7px;font-size:clamp(11px,1vw,18px);opacity:.9}
 .tile small{position:absolute;top:5px;left:8px;font-size:clamp(8px,.7vw,12px);font-weight:700;opacity:.8}
-.tile.used{background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);color:transparent;cursor:default;transform:none}
+.tile.used{background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);color:transparent;transform:none}
 .tile.used::after{display:none}
 .mark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   font-size:clamp(10px,.85vw,14px);font-weight:700;text-align:center;padding:4px}
 .mark b{font-size:clamp(16px,1.5vw,26px)}
 #scores{display:flex;gap:clamp(6px,1vw,14px);justify-content:center;margin-top:clamp(8px,1.4vh,16px);flex-wrap:wrap}
-.team{flex:1 1 150px;max-width:240px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;
+.team{flex:1 1 130px;max-width:230px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;
   background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;transition:.2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .team.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 30px color-mix(in srgb,var(--c) 45%,transparent)}
 .tube{width:22px;height:clamp(44px,7vh,80px);border:3px solid rgba(255,255,255,.75);border-top:none;border-radius:0 0 12px 12px;position:relative;overflow:hidden;flex:none}
@@ -112,27 +115,51 @@ label.ck input{width:20px;height:20px;accent-color:var(--ora)}
 .tname{font-weight:800;font-size:clamp(12px,1.05vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpts{font-weight:900;font-size:clamp(22px,2.2vw,38px);line-height:1}
 .tturn{font-size:10px;letter-spacing:.2em;font-weight:800;color:var(--c);height:12px}
+#scores.many .tube{height:clamp(36px,5vh,60px);width:18px}
+#scores.many .team{padding:6px 10px;gap:8px}
+#scores.many .tpts{font-size:clamp(18px,1.8vw,30px)}
 
-/* ===== Frage ===== */
+/* Frage */
 #question{align-items:center;gap:clamp(8px,1.6vh,18px)}
 .qhead{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .qcat{font-weight:800;font-size:clamp(14px,1.5vw,24px);color:var(--mut)}
-.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:900;font-size:clamp(12px,1vw,17px);margin-left:8px;background:var(--yel);color:#3A2600}
 .qval{font-weight:900;font-size:clamp(18px,1.9vw,32px)}
 .qcard{width:min(1400px,100%);flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:3vh 4vw;position:relative;transition:box-shadow .3s,border-color .3s}
+  padding:3vh 4vw;position:relative;transition:box-shadow .3s,border-color .3s;overflow:auto}
 .qcard.ok{border-color:var(--grn);box-shadow:0 0 0 3px var(--grn),0 0 80px rgba(46,229,157,.45)}
 .qcard.no{border-color:var(--red);box-shadow:0 0 0 3px var(--red),0 0 80px rgba(255,77,109,.45)}
-#qtext{font-size:clamp(24px,min(3.4vw,6vh),60px);font-weight:700;line-height:1.28}
-.dbl{position:absolute;top:-18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#FFE27A,#FFB800);color:#3A2600;
+#qtext{font-size:clamp(24px,min(3.4vw,6vh),60px);font-weight:700;line-height:1.28;white-space:pre-line}
+#qtext.mix{font-size:clamp(40px,min(6vw,11vh),110px);font-weight:900;letter-spacing:.12em;color:var(--yel)}
+#qtext.big{font-size:clamp(60px,min(9vw,16vh),170px);line-height:1.15}
+.qsub{display:block;font-size:clamp(14px,1.4vw,24px);color:var(--mut);font-weight:700;margin-top:1vh}
+.dbl{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#FFE27A,#FFB800);color:#3A2600;
   padding:7px 24px;border-radius:30px;font-weight:900;letter-spacing:.1em;font-size:clamp(14px,1.5vw,24px);display:none;box-shadow:0 0 30px rgba(255,211,77,.6);white-space:nowrap}
+.dbl.all{background:linear-gradient(135deg,#7DF5C7,#12B97A);color:#03251A;box-shadow:0 0 30px rgba(46,229,157,.6)}
+.hint{font-size:clamp(20px,min(2.6vw,4.6vh),44px);font-weight:700;line-height:1.3;margin:.5vh 0;animation:pop .4s}
+.hint b{color:var(--yel);margin-right:.4em}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.tabu .term{font-size:clamp(40px,min(6vw,11vh),110px);font-weight:900;transition:filter .3s}
+.tabu .forb{margin-top:1.5vh;font-size:clamp(18px,1.9vw,32px);font-weight:700;color:var(--red);transition:filter .3s}
+.blur{filter:blur(22px)}
+.note{color:var(--mut);font-size:clamp(13px,1.1vw,18px);font-weight:600;margin-top:1.5vh}
+#qx{margin-top:2vh;width:100%}
+.estgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;width:100%}
+.estgrid .trow input{font-size:clamp(18px,1.6vw,26px)}
+.estres{display:flex;flex-direction:column;gap:6px;width:min(900px,100%);margin:0 auto}
+.erow{display:grid;grid-template-columns:40px 1fr 1fr 1fr 90px;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.05);
+  font-size:clamp(14px,1.3vw,22px);font-weight:700;text-align:left}
+.erow.w1{background:rgba(46,229,157,.18)}.erow.w2{background:rgba(255,211,77,.14)}
+.togs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tg{padding:10px 18px;border-radius:14px;font-weight:800;font-size:clamp(14px,1.3vw,22px);background:rgba(255,255,255,.06);border:2px solid var(--c)}
+.tg.on{background:var(--c);color:#0A1020;box-shadow:0 0 24px color-mix(in srgb,var(--c) 55%,transparent)}
 #result{display:none;margin-top:3vh;flex-direction:column;align-items:center;gap:1vh}
 #result .big{font-size:clamp(30px,min(4vw,7vh),72px);font-weight:900}
 #result .sol{font-size:clamp(20px,min(2.4vw,4.5vh),42px);font-weight:700}
 #result .lbl{font-size:clamp(13px,1.1vw,18px);color:var(--mut);font-weight:700;letter-spacing:.15em;text-transform:uppercase}
-#result .tol{color:var(--yel);font-size:clamp(14px,1.3vw,22px);font-weight:700}
 .qfoot{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);width:100%;flex-wrap:wrap}
-.ring{position:relative;width:clamp(84px,min(9vw,15vh),150px);aspect-ratio:1}
+.acts{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.2vw,18px);flex-wrap:wrap;max-width:100%}
+.albl{width:100%;text-align:center;color:var(--mut);font-weight:800;font-size:clamp(13px,1.2vw,20px)}
+.ring{position:relative;width:clamp(84px,min(9vw,15vh),150px);aspect-ratio:1;cursor:pointer;flex:none}
 .ring svg{transform:rotate(-90deg);width:100%;height:100%}
 .ring .bgc{stroke:rgba(255,255,255,.12)}
 .ring .fg{stroke:var(--cy);transition:stroke-dashoffset 1s linear,stroke .3s;filter:drop-shadow(0 0 8px currentColor)}
@@ -140,20 +167,59 @@ label.ck input{width:20px;height:20px;accent-color:var(--ora)}
 .ring.low .fg{stroke:var(--red)}
 .ring.low .num{color:var(--red);animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
-.jbtn{min-width:clamp(170px,18vw,300px);padding:clamp(16px,2.6vh,28px) clamp(22px,2.4vw,44px);border-radius:20px;font-size:clamp(22px,2.2vw,38px);font-weight:900}
+.jbtn{min-width:clamp(150px,15vw,280px);padding:clamp(14px,2.4vh,26px) clamp(20px,2.2vw,40px);border-radius:20px;font-size:clamp(20px,2vw,34px);font-weight:900}
 .jbtn.ok{background:linear-gradient(135deg,#4BF0AE,#12B97A);color:#03251A;box-shadow:0 10px 30px rgba(46,229,157,.35)}
 .jbtn.no{background:linear-gradient(135deg,#FF7189,#D92E4E);box-shadow:0 10px 30px rgba(255,77,109,.35)}
 .jbtn.go{background:linear-gradient(135deg,#FF9A5A,#F0541E);box-shadow:0 10px 30px rgba(255,122,61,.35)}
 .jbtn:active{transform:scale(.95)}
+.tbtn{padding:12px 20px;border-radius:16px;font-weight:900;font-size:clamp(15px,1.4vw,24px);background:var(--c);color:#0A1020;box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+.tbtn:active{transform:scale(.95)}
 .back{font-size:14px;padding:10px 16px}
 .shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
 
-/* ===== Ende ===== */
+/* Finale */
+#final{align-items:center;gap:2vh}
+#fbody{width:min(1200px,100%);padding:3vh 3vw;display:flex;flex-direction:column;align-items:center;gap:2vh;text-align:center}
+.frows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;width:100%}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-align:left}
+.frow .nm{flex:1;font-weight:800;font-size:clamp(15px,1.3vw,21px)}
+.frow .mx{color:var(--mut);font-size:13px;font-weight:700}
+.frow input{width:100px;background:#0E1730;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:18px;font-weight:800;text-align:right}
+.fbig{font-size:clamp(26px,min(3.4vw,6vh),60px);font-weight:800;line-height:1.25}
+.fcount{font-size:clamp(40px,5vw,90px);font-weight:900;color:var(--cy)}
+.ox{display:flex;gap:6px}
+.ox button{width:46px;height:42px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:900;font-size:20px}
+.ox .y.on{background:var(--grn);color:#03251A}.ox .n.on{background:var(--red)}
+
+/* Doppelt-Ankündigung */
+#dd{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(circle at center,rgba(120,80,0,.97),rgba(6,10,24,.98) 60%)}
+#dd.on{display:flex}
+.ddbox{display:flex;flex-direction:column;align-items:center;gap:1.6vh;animation:ddin .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ddin{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+.ddx{font-size:clamp(120px,22vh,260px);font-weight:900;line-height:.9;background:linear-gradient(135deg,#FFF3B0,#FFD34D 40%,#FF8A00);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px rgba(255,200,0,.7));animation:ddpulse 1.2s ease-in-out infinite}
+@keyframes ddpulse{50%{transform:scale(1.08)}}
+.ddhead{font-size:clamp(34px,5vw,80px);font-weight:900;letter-spacing:-.01em}
+.ddcat{font-size:clamp(14px,1.4vw,22px);letter-spacing:.25em;text-transform:uppercase;font-weight:800;color:var(--yel)}
+.ddinfo{font-size:clamp(18px,2vw,34px);font-weight:700}
+.ddteam{font-size:clamp(18px,2vw,32px);font-weight:900;margin-bottom:1vh}
+
+/* Punkte-Fenster */
+.modal{position:fixed;inset:0;z-index:9;background:rgba(3,6,15,.7);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.mcard{width:min(760px,100%);max-height:90vh;overflow:auto;padding:24px;background:#0D1530}
+.prow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow .nm{flex:1;font-weight:800;font-size:18px}
+.prow .pt{width:80px;text-align:right;font-weight:900;font-size:22px;margin-right:8px}
+.prow button{padding:8px 10px;border-radius:10px;background:var(--glass2);font-weight:800}
+
+/* Ende */
 #end{align-items:center;justify-content:center;text-align:center;gap:2vh}
 #podium{display:flex;align-items:flex-end;gap:2vw;margin:3vh 0 1vh}
-.pod{width:clamp(120px,15vw,250px);border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:14px;
+.pod{width:clamp(120px,15vw,250px);border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:14px;color:#0A1020;
   background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 50%,#000 50%));box-shadow:0 0 50px color-mix(in srgb,var(--c) 50%,transparent)}
 .pod .pl{font-size:clamp(40px,5vw,84px);font-weight:900;line-height:1}
 .pod .nm{font-size:clamp(14px,1.6vw,28px);font-weight:900;padding:6px 10px}
@@ -166,10 +232,10 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
 <canvas id="fx"></canvas>
 
-<!-- ===== START ===== -->
+<!-- START -->
 <section id="setup" class="screen active">
   <div class="hero">
-    <div><div class="eyebrow">Chemie 11 · Jahresabschluss</div><h1>Das große<br>Jeopardy</h1></div>
+    <div><div class="eyebrow">Werte und Normen 9 · Weihnachtsquiz</div><h1>Das große<br>Jeopardy</h1></div>
     <div class="tiles" id="logoTiles"></div>
   </div>
   <div class="panel glass">
@@ -177,10 +243,16 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
     <div class="tgrid" id="teamInputs"></div>
     <div class="opts">
       <span>Zeit pro Frage <select id="optTime"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">ohne</option></select></span>
-      <label class="ck"><input type="checkbox" id="optMinus" checked> Falsch = halbe Punkte Abzug</label>
-      <label class="ck"><input type="checkbox" id="optDouble" checked> Verstecktes Doppelt-Feld</label>
+      <span>Abzug bei Falsch <select id="optPen">
+        <option value="fest" selected>fest −200 (empfohlen)</option>
+        <option value="dein">dein Modell</option>
+        <option value="halb">halbe Punkte</option>
+        <option value="kein">kein Abzug</option></select></span>
+      <label class="ck"><input type="checkbox" id="optFloor" checked> Kein Team unter 0 Punkte</label>
+      <label class="ck"><input type="checkbox" id="optSpecial" checked> 5 Doppelt-Felder pro Board</label>
       <label class="ck"><input type="checkbox" id="optSound" checked> Ton bei Zeitablauf</label>
     </div>
+    <div class="penhint" id="penHint"></div>
     <div class="foot">
       <button class="btn fsBtn">⛶ Vollbild</button>
       <button class="btn" id="resumeBtn" style="display:none">Spielstand fortsetzen</button>
@@ -189,24 +261,25 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
   </div>
 </section>
 
-<!-- ===== BOARD ===== -->
+<!-- BOARD -->
 <section id="board" class="screen">
   <div class="top">
     <div><div class="eyebrow" id="roundLabel">Runde 1</div>
       <div class="turn"><span class="chip" id="turnChip">Team</span><h1>ist am Zug</h1></div></div>
     <div class="tools">
+      <div class="tabs" id="tabs"></div>
+      <button class="btn" id="ptsBtn">± Punkte</button>
       <button class="btn" id="undoBtn">↶ Rückgängig</button>
-      <button class="btn" id="roundBtn">Runde 2 ▶</button>
       <button class="btn ora" id="endBtn">🏆 Siegerehrung</button>
       <button class="btn fsBtn">⛶ Vollbild</button>
-      <button class="btn" id="resetBtn" title="Neues Spiel">⟲ Neu</button>
+      <button class="btn" id="resetBtn">⟲ Neu</button>
     </div>
   </div>
   <div id="grid"></div>
   <div id="scores"></div>
 </section>
 
-<!-- ===== FRAGE ===== -->
+<!-- FRAGE -->
 <section id="question" class="screen">
   <div class="qhead">
     <div class="qcat" id="qcat"></div>
@@ -214,24 +287,31 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
     <div class="qval" id="qval"></div>
   </div>
   <div class="qcard glass" id="qcard">
-    <div class="dbl" id="qdbl">★ DOPPELTE PUNKTE ★</div>
+    <div class="dbl" id="qdbl"></div>
     <div id="qtext"></div>
-    <div id="result"><div class="big" id="rBig"></div><div class="lbl" id="rLbl"></div><div class="sol" id="rSol"></div><div class="tol" id="rTol"></div></div>
+    <div id="qx"></div>
+    <div id="result"><div class="big" id="rBig"></div><div class="lbl" id="rLbl"></div><div class="sol" id="rSol"></div></div>
   </div>
-  <div class="qfoot" id="qfoot">
-    <div class="ring" id="ring">
+  <div class="qfoot">
+    <div class="ring" id="ring" title="Klicken: Zeit neu starten">
       <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
         <circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"/></svg>
       <div class="num" id="ringNum"></div>
     </div>
-    <button class="jbtn ok" id="rightBtn">✓ Richtig</button>
-    <button class="jbtn no" id="wrongBtn">✗ Falsch</button>
-    <button class="jbtn go" id="nextBtn" style="display:none">Weiter ▶</button>
-    <button class="btn back" id="cancelBtn">Zurück · Frage bleibt offen</button>
+    <div class="acts" id="acts"></div>
   </div>
 </section>
 
-<!-- ===== ENDE ===== -->
+<!-- FINALE -->
+<section id="final" class="screen">
+  <div class="top" style="width:100%">
+    <div><div class="eyebrow">Finale · alle Teams spielen mit</div><h1 id="fcat"></h1></div>
+    <div class="tools"><button class="btn" id="fBack">◀ Zum Board</button><button class="btn" id="fReset">Finale neu</button><button class="btn fsBtn">⛶ Vollbild</button></div>
+  </div>
+  <div class="glass" id="fbody"></div>
+</section>
+
+<!-- ENDE -->
 <section id="end" class="screen">
   <div class="eyebrow">Siegerehrung</div>
   <h1 style="font-size:clamp(30px,4vw,64px)">Und gewonnen hat …</h1>
@@ -240,180 +320,363 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
   <button class="btn" id="backBtn" style="margin-top:2vh">Zurück zum Board</button>
 </section>
 
+<div id="dd"><div class="ddbox"><div class="ddx">2×</div><div class="ddhead" id="ddHead"></div><div class="ddcat" id="ddCat"></div>
+  <div class="ddinfo">Doppelte Punkte – aber auch doppelte Minuspunkte!</div><div class="ddinfo" id="ddInfo"></div><div class="ddteam" id="ddTeam"></div>
+  <button class="jbtn go" id="ddGo">Zur Frage ▶</button></div></div>
+<div class="modal" id="ptsModal"><div class="mcard glass"><div class="phead"><b>Punkte von Hand ändern</b><button class="btn" id="ptsClose">Fertig</button></div><div id="ptsRows"></div></div></div>
+
 <script>
 /* ==========================================================================
-   FRAGEN – hier lassen sich alle Fragen und Lösungen bearbeiten.
-   Format: [Frage, Lösung]  oder bei Schätzfragen: ["Schätzfrage: …", Lösung, Toleranz]
+   FRAGEN – alles hier lässt sich bearbeiten. Jede Kategorie mischt die Fragetypen.
    ========================================================================== */
+/* Helfer für die Fragetypen */
+const E  = (q, n, a, tol = 0) => ({ t:"est", q, n, a, tol }); // Schätzfrage (tol = Toleranz ±; Lehrkraft tippt nur richtig/falsch)
+const EM = (q, a, hint) => ({ t:"emoji", q, a, hint });       // Emoji-Rätsel
+const MX = (q, a, hint) => ({ t:"mix", q, a, hint });         // Buchstabensalat (kein Klauen)
+const O  = (q, a) => ({ t:"order", q, a });                   // Reihenfolge
+const X  = (q, a) => ({ t:"odd", q, a });                     // Was passt nicht?
+/* normale Wissensfrage: ["Frage", "Lösung"] */
+
 const ROUNDS = [
- { name: "Runde 1", values: [100, 200, 300, 400, 500], cats: [
-  { t: "Chemie-Chaos", c: "#FF7A3D", q: [
-    ["Aus welchem Element besteht ein Diamant?", "Kohlenstoff"],
-    ["Wie lautet der chemische Name von Kochsalz?", "Natriumchlorid"],
-    ["Welcher Stoff in Zahnpasta schützt die Zähne vor Karies?", "Fluorid"],
-    ["Welches Gas schützt uns hoch in der Atmosphäre vor UV-Strahlung?", "Ozon"],
-    ["Wie heißt das Verfahren, mit dem aus Stickstoff und Wasserstoff Ammoniak für Dünger hergestellt wird?", "Haber-Bosch-Verfahren"] ]},
-  { t: "Bio-logisch!", c: "#3DDC97", q: [
-    ["Welches ist das größte Tier der Welt?", "Der Blauwal"],
-    ["Welches Zellorganell wird „Kraftwerk der Zelle“ genannt?", "Mitochondrium"],
-    ["Welche Farbe hat die Haut eines Eisbären unter dem weißen Fell?", "Schwarz"],
-    ["Wie heißt der grüne Farbstoff in Pflanzenblättern?", "Chlorophyll"],
-    ["Welcher Mönch entdeckte mit Erbsen die Grundregeln der Vererbung?", "Gregor Mendel"] ]},
-  { t: "Google Maps offline", c: "#4FC3F7", q: [
-    ["Welcher Kontinent ist gleichzeitig ein einziges Land?", "Australien"],
-    ["Wie heißt die Hauptstadt von Australien?", "Canberra"],
-    ["Wie heißt die Hauptstadt von Kanada?", "Ottawa"],
-    ["Welches ist die größte Wüste der Welt?", "Die Antarktis"],
-    ["Welches Land hat die meisten Zeitzonen der Welt?", "Frankreich"] ]},
-  { t: "Zeitreise", c: "#C77DFF", q: [
-    ["Wie lange dauerte der Dreißigjährige Krieg?", "30 Jahre"],
+ { name:"Board 1", values:[100,200,300,400,500], cats:[
+  { t:"Bio-logisch!", c:"#2EE59D", q:[
+    ["Welches Tier ist das größte der Welt?", "Der Blauwal"],
+    ["Wie viele Herzen hat ein Oktopus?", "Drei"],
+    ["Welches Zellorganell nennt man das „Kraftwerk der Zelle“?", "Mitochondrium"],
+    E("Wie viele Knochen hat ein erwachsener Mensch?", 206, "206 Knochen"),
+    ["Welcher mexikanische Schwanzlurch kann sogar Teile seines Herzens und Gehirns nachwachsen lassen?", "Der Axolotl"] ]},
+  { t:"Google Maps offline", c:"#4FC3F7", q:[
+    ["Welches Land hat die Form eines Stiefels?", "Italien"],
+    ["An wie viele Länder grenzt Deutschland?", "Neun"],
+    ["Wie heißt die Hauptstadt der Türkei?", "Ankara"],
+    E("Wie hoch ist der Mount Everest in Metern?", 8849, "8 849 m", 100),
+    ["Wie heißt die Hauptstadt von Australien?", "Canberra"] ]},
+  { t:"Zeitreise", c:"#A78BFA", q:[
+    ["Wer betrat 1969 als erster Mensch den Mond?", "Neil Armstrong"],
     ["In welchem Jahr fiel die Berliner Mauer?", "1989"],
-    ["Wie hieß der erste Bundeskanzler der Bundesrepublik Deutschland?", "Konrad Adenauer"],
-    ["Welcher Pharao wurde durch sein 1922 entdecktes, fast unberührtes Grab weltberühmt?", "Tutanchamun"],
-    ["In welchem Jahr veröffentlichte Martin Luther seine 95 Thesen?", "1517"] ]},
-  { t: "Sprachlos", c: "#FF5470", q: [
-    ["Wer im Glashaus sitzt, sollte nicht mit … werfen?", "Steinen"],
-    ["Wie nennt man Wörter mit gleicher Bedeutung – wie „Auto“ und „Wagen“?", "Synonyme"],
-    ["Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird – wie „Anna“?", "Palindrom"],
-    ["Welcher Fall steht in der Standardsprache nach „wegen“?", "Genitiv"],
-    ["Welches ist das längste Wort im Duden?", "Aufmerksamkeitsdefizit-Hyperaktivitätsstörung – Kraftfahrzeug-Haftpflichtversicherung gilt auch"] ]},
-  { t: "???", c: "#FFD34D", q: [
-    ["Welches Tier ist auf den deutschen 1-Euro-Münzen abgebildet?", "Der Adler"],
-    ["Schätzfrage: Wie viele Länder gehören zur Europäischen Union?", "27", "± 2"],
-    ["Schätzfrage: Wie hoch ist der Eiffelturm in Metern?", "ca. 330 m", "± 30 m"],
-    ["Welches Pokémon hat im Nationalen Pokédex die Nummer 001?", "Bisasam"],
-    ["Schätzfrage: Wie viele Kilometer ist der Mond von der Erde entfernt?", "ca. 384 000 km", "± 40 000 km"] ]}
+    E("In welchem Jahr begann der Bau des Kölner Doms?", 1248, "1248 – fertig wurde er erst 1880", 25),
+    O("Ordnet zeitlich – das früheste zuerst:\nMondlandung · Französische Revolution · Mauerfall · Erster Weltkrieg", "Französische Revolution (1789) – Erster Weltkrieg (1914) – Mondlandung (1969) – Mauerfall (1989)"),
+    ["Welcher Herrscher wurde im Jahr 800 in Rom zum Kaiser gekrönt?", "Karl der Große"] ]},
+  { t:"Pixel & Pokémon", c:"#FF7A3D", q:[
+    ["Welchen Typ hat Pikachu?", "Elektro"],
+    ["Zu welchem Pokémon entwickelt sich Pikachu weiter?", "Raichu"],
+    ["Wie heißt der grüne Minecraft-Gegner, der sich lautlos anschleicht und explodiert?", "Creeper"],
+    ["Aus welchem Material baut man in Minecraft ein Netherportal?", "Obsidian"],
+    E("In welchem Jahr erschien das Spiel Tetris zum ersten Mal?", 1984, "1984 – in der Sowjetunion", 1) ]},
+  { t:"Weihnachten weltweit", c:"#FF4D6D", q:[
+    ["Was heißt „Frohe Weihnachten“ auf Spanisch?", "Feliz Navidad"],
+    ["Was legen viele Kinder für die Rentiere des Weihnachtsmanns hin?", "Karotten / Möhren"],
+    ["In welchem Land liegt Rovaniemi, die „offizielle Heimatstadt“ des Weihnachtsmanns?", "Finnland"],
+    ["Wer bringt in Spanien vielen Kindern erst am 6. Januar die Geschenke?", "Die Heiligen Drei Könige"],
+    ["Welches Land schenkt London jedes Jahr den großen Weihnachtsbaum am Trafalgar Square – als Dank für die Hilfe im Zweiten Weltkrieg?", "Norwegen"] ]}
  ]},
- { name: "Runde 2", values: [200, 400, 600, 800, 1000], cats: [
-  { t: "Explosiv!", c: "#FF7A3D", q: [
-    ["Welches Gas lässt eine geschüttelte Colaflasche beim Öffnen überschäumen?", "Kohlenstoffdioxid"],
-    ["Welcher Schwede erfand das Dynamit?", "Alfred Nobel"],
-    ["Wie heißt das Gasgemisch aus Wasserstoff und Sauerstoff, das beim Anzünden laut knallt?", "Knallgas"],
-    ["Welches Gas brachte 1937 das Luftschiff „Hindenburg“ zur Explosion?", "Wasserstoff"],
-    ["Welches Element färbt Feuerwerk leuchtend grün?", "Barium"] ]},
-  { t: "Körperwelten", c: "#3DDC97", q: [
-    ["Welches ist das größte Organ des Menschen?", "Die Haut"],
-    ["Schätzfrage: Wie viele Knochen hat ein erwachsener Mensch?", "206", "± 10"],
-    ["Wie viele Chromosomen hat eine normale menschliche Körperzelle?", "46"],
-    ["Wie heißt das eisenhaltige Protein, das in den roten Blutkörperchen Sauerstoff transportiert?", "Hämoglobin"],
-    ["Wie heißt der kleinste Knochen des Menschen?", "Steigbügel"] ]},
-  { t: "Landkarten-Lotto", c: "#4FC3F7", q: [
-    ["Welches ist der größte Ozean der Erde?", "Der Pazifik"],
-    ["Welches ist das kleinste Land der Welt?", "Vatikanstadt"],
-    ["Welcher Fluss führt das meiste Wasser auf der Welt?", "Der Amazonas"],
-    ["Welches Land besteht aus über 17 000 Inseln?", "Indonesien"],
-    ["Welcher See ist der tiefste der Welt?", "Baikalsee"] ]},
-  { t: "Geheimakte Geschichte", c: "#C77DFF", q: [
-    ["Welche Stadt war vor Berlin Hauptstadt der Bundesrepublik?", "Bonn"],
-    ["Wer erfand um 1450 in Mainz den Buchdruck mit beweglichen Buchstaben?", "Johannes Gutenberg"],
-    ["Wie hieß der erste Mensch im Weltall (1961)?", "Juri Gagarin"],
-    ["In welcher Stadt wurde 1914 der österreichische Thronfolger ermordet – der Auslöser des Ersten Weltkriegs?", "Sarajevo"],
-    ["Schätzfrage: In welchem Jahr wurde Rom der Sage nach gegründet?", "753 v. Chr.", "± 20 Jahre"] ]},
-  { t: "Wahl-o-Mat", c: "#FF5470", q: [
-    ["Wer ist das Staatsoberhaupt der Bundesrepublik Deutschland?", "Der Bundespräsident – auch der Name des Amtsinhabers zählt"],
-    ["In welcher Stadt sitzt das Bundesverfassungsgericht?", "Karlsruhe"],
-    ["Über welches Verfassungsorgan wirken die Bundesländer an der Gesetzgebung mit?", "Bundesrat"],
-    ["In welcher Stadt hat das Europäische Parlament seinen offiziellen Sitz?", "Straßburg"],
-    ["Wie viele Abgeordnete hat der Bundestag seit der Wahlrechtsreform?", "630"] ]},
-  { t: "???", c: "#FFD34D", q: [
-    ["Wie viele Felder hat ein Schachbrett?", "64"],
-    ["Wer malte die Mona Lisa?", "Leonardo da Vinci"],
-    ["Schätzfrage: Wie viele Minuten braucht das Licht von der Sonne bis zur Erde?", "ca. 8 Minuten", "± 1 Minute"],
+ { name:"Board 2", values:[100,200,300,400,500], cats:[
+  { t:"Chemie-Chaos", c:"#2EE59D", q:[
+    ["Welches Gas sorgt für die Blubberblasen in Cola und Sprudel?", "Kohlenstoffdioxid (CO₂)"],
+    ["Welches Metall ist bei Zimmertemperatur flüssig?", "Quecksilber"],
+    ["Aus welchem Element bestehen sowohl Diamanten als auch Bleistiftminen?", "Kohlenstoff"],
+    ["Welches Element hat das Symbol „Au“?", "Gold"],
+    E("Wie viele Elemente stehen heute im Periodensystem?", 118, "118 Elemente") ]},
+  { t:"Mathe-Magie", c:"#4FC3F7", q:[
+    ["Wie viele Kanten hat ein Würfel?", "12"],
+    ["Wie heißt eine Zahl, die nur durch 1 und sich selbst teilbar ist?", "Primzahl"],
+    ["Wie viel sind 15 % von 200?", "30"],
     ["Wie lauten die ersten drei Nachkommastellen der Kreiszahl π?", "3,141"],
-    ["Welches Fabeltier ist das Nationaltier von Schottland?", "Das Einhorn"] ]}
+    E("Wie viele Sekunden hat ein Tag?", 86400, "86 400 Sekunden") ]},
+  { t:"Körperwelten", c:"#A78BFA", q:[
+    ["Welches ist das größte Organ des Menschen?", "Die Haut"],
+    E("Wie viele Zähne hat ein Erwachsener – mit Weisheitszähnen?", 32, "32 Zähne"),
+    ["Wo im Körper sitzt der kleinste Knochen des Menschen?", "Im Ohr (Steigbügel)"],
+    E("Wie viele Liter Blut hat ein erwachsener Mensch?", 5.5, "5 bis 6 Liter", 0.5),
+    ["Wie heißt der rote Farbstoff im Blut, der den Sauerstoff transportiert?", "Hämoglobin"] ]},
+  { t:"Leinwand & Streaming", c:"#FF7A3D", q:[
+    EM("🦁👑", "Der König der Löwen", "Film"),
+    EM("🔍🐠", "Findet Nemo", "Film"),
+    EM("🧙‍♂️💍🌋", "Der Herr der Ringe", "Film"),
+    ["In welchem Haus von Hogwarts wohnt Harry Potter?", "Gryffindor"],
+    ["Wie heißt die erfundene Kleinstadt, in der die Serie „Stranger Things“ spielt?", "Hawkins"] ]},
+  { t:"Süßes & Leckeres", c:"#FF4D6D", q:[
+    ["Welche rot-weiß gestreifte Süßigkeit hängt wie ein kleiner Spazierstock am Weihnachtsbaum?", "Zuckerstange"],
+    ["Für welches Weihnachtsgebäck ist die Stadt Nürnberg berühmt?", "Lebkuchen"],
+    ["Welches Weihnachtsgewürz wird aus der Rinde eines Baumes gewonnen?", "Zimt"],
+    ["Wie heißen die kleinen, halbmondförmigen Plätzchen mit Vanillezucker?", "Vanillekipferl"],
+    ["Welche Stadt in Sachsen ist berühmt für ihren Christstollen?", "Dresden"] ]}
+ ]},
+ { name:"Board 3", values:[100,200,300,400,500], cats:[
+  { t:"Physik-Phänomene", c:"#2EE59D", q:[
+    ["Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe?", "100 °C"],
+    ["Wie heißt die Kraft, die alle Gegenstände zur Erde zieht?", "Schwerkraft (Gravitation)"],
+    E("Wie viele Meter legt der Schall in der Luft pro Sekunde zurück?", 343, "rund 343 m (bei 20 °C)", 20),
+    ["Welche Farbe entsteht, wenn man alle Farben des Lichts mischt?", "Weiß"],
+    ["Wie heißt die Einheit der Kraft – benannt nach dem Physiker, dem angeblich ein Apfel auf den Kopf fiel?", "Newton"] ]},
+  { t:"Landkarten-Lotto", c:"#4FC3F7", q:[
+    ["Welches ist der größte Ozean der Erde?", "Der Pazifik"],
+    ["Welches ist das größte Land Südamerikas?", "Brasilien"],
+    ["Welches Land hat seit 2023 die meisten Einwohner der Welt?", "Indien (vorher China)"],
+    ["In welchem Land stehen die meisten Pyramiden der Welt – sogar mehr als in Ägypten?", "Im Sudan"],
+    ["Welcher See ist der tiefste der Welt?", "Der Baikalsee (Russland)"] ]},
+  { t:"Wahl-o-Mat", c:"#A78BFA", q:[
+    ["Wie heißt das Parlament in Berlin, das im Reichstagsgebäude mit der Glaskuppel tagt?", "Bundestag"],
+    ["Wie viele Bundesländer hat Deutschland?", "16"],
+    ["Ab welchem Alter darf man in Niedersachsen bei Kommunalwahlen wählen?", "Ab 16 Jahren"],
+    E("Wie viele Staaten sind Mitglied der Vereinten Nationen?", 193, "193 Staaten", 5),
+    ["In welcher Stadt sitzt das Bundesverfassungsgericht?", "Karlsruhe"] ]},
+  { t:"Buchstabensalat", c:"#FF7A3D", q:[
+    MX("N F E T L A E", "Elefant", "Tiere"),
+    MX("U N G I P N I", "Pinguin", "Tiere"),
+    MX("M H R A G B U", "Hamburg", "Städte"),
+    MX("O D K I R O L K", "Krokodil", "Tiere"),
+    MX("S H A N N I W M T C E H A N", "Weihnachtsmann", "Feste") ]},
+  { t:"Winter & Schnee", c:"#FF4D6D", q:[
+    ["Wie heißen kleine Eiskörner, die bei Gewitter vom Himmel fallen?", "Hagel"],
+    ["Wie nennt man es, wenn Regen auf dem kalten Boden sofort zu einer Eisschicht gefriert?", "Glatteis (Blitzeis)"],
+    ["Wie viele Arme hat eine Schneeflocke?", "Sechs"],
+    ["Wie nennt man den Tag um den 21. Dezember, an dem es bei uns am kürzesten hell ist?", "Wintersonnenwende"],
+    ["In welchem Land fanden im Februar 2026 die Olympischen Winterspiele statt?", "Italien (Mailand und Cortina d’Ampezzo)"] ]}
+ ]},
+ { name:"Board 4", values:[100,200,300,400,500], cats:[
+  { t:"Tierisch gut", c:"#2EE59D", q:[
+    ["Wie viele Beine hat ein Insekt?", "Sechs"],
+    ["Welches ist das schnellste Landtier der Welt?", "Der Gepard"],
+    ["Wie viele Magenabschnitte hat eine Kuh?", "Vier"],
+    ["Welches Meerestier hat weder ein Gehirn noch ein Herz?", "Die Qualle"],
+    ["Welcher Vogel kann als einziger auch rückwärts fliegen?", "Der Kolibri"] ]},
+  { t:"Geheimakte Geschichte", c:"#4FC3F7", q:[
+    ["Wer erfand um 1450 in Mainz den Buchdruck mit beweglichen Buchstaben?", "Johannes Gutenberg"],
+    ["Wie hieß der erste Bundeskanzler der Bundesrepublik Deutschland?", "Konrad Adenauer"],
+    E("In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?", 1949, "1949"),
+    ["Wie hieß der erste Bundespräsident der Bundesrepublik Deutschland?", "Theodor Heuss"],
+    ["Wie hieß der letzte deutsche Kaiser?", "Wilhelm II."] ]},
+  { t:"Geniale Erfindungen", c:"#A78BFA", q:[
+    ["Was erfanden die Brüder Wright im Jahr 1903?", "Das Motorflugzeug"],
+    ["Welche Erfindung von Carl Benz fuhr 1886 zum ersten Mal auf der Straße?", "Das Auto (Benz Patent-Motorwagen)"],
+    E("In welchem Jahr kam das erste iPhone auf den Markt?", 2007, "2007", 1),
+    ["Welcher amerikanische Erfinder ließ sich 1880 eine alltagstaugliche Glühbirne patentieren?", "Thomas Edison"],
+    ["Welche Erfindung aus dem alten China ist die Grundlage für Feuerwerk?", "Das Schwarzpulver"] ]},
+  { t:"Philosophie-Ecke", c:"#FF7A3D", q:[
+    ["Aus welchem Land stammten Sokrates, Platon und Aristoteles?", "Griechenland"],
+    ["Wie heißt die Regel: „Was du nicht willst, dass man dir tu, das füg auch keinem andern zu“?", "Goldene Regel"],
+    ["Von welchem Philosophen stammt der Satz „Ich weiß, dass ich nichts weiß“?", "Sokrates"],
+    ["Welcher Schüler von Sokrates schrieb dessen Gespräche auf?", "Platon"],
+    ["Was bedeutet das griechische Wort „Philosophie“?", "Liebe zur Weisheit"] ]},
+  { t:"Fest & Brauch", c:"#FF4D6D", q:[
+    ["In welcher Stadt wurde Jesus laut Bibel geboren?", "Betlehem"],
+    ["Was brachten die Sterndeuter dem Jesuskind mit? Nennt mindestens zwei Geschenke.", "Gold, Weihrauch und Myrrhe"],
+    ["Wie heißt das jüdische Lichterfest mit dem achtarmigen Leuchter, das oft in die Adventszeit fällt?", "Chanukka"],
+    E("In welchem Jahr wurde „Stille Nacht, heilige Nacht“ zum ersten Mal gesungen?", 1818, "1818 – in Oberndorf bei Salzburg", 10),
+    ["Aus welchem Land stammt der Brauch, zu Weihnachten einen geschmückten Tannenbaum aufzustellen?", "Deutschland bzw. dem deutschsprachigen Raum (erste Belege aus dem Elsass)"] ]}
+ ]},
+ { name:"Board 5", values:[100,200,300,400,500], cats:[
+  { t:"Sprachlos", c:"#2EE59D", q:[
+    EM("☀️🌼", "Sonnenblume", "Wort"),
+    EM("🐦✋ ➡️ 🕊️🏠", "Lieber den Spatz in der Hand als die Taube auf dem Dach", "Sprichwort"),
+    EM("🍎🌳⬇️", "Der Apfel fällt nicht weit vom Stamm", "Sprichwort"),
+    ["Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird – wie „Anna“ oder „Otto“?", "Palindrom"],
+    ["Welcher Fall steht in der Standardsprache nach „wegen“?", "Genitiv („wegen des Wetters“)"] ]},
+  { t:"Rekordverdächtig", c:"#4FC3F7", q:[
+    ["Wie heißt der höchste Berg Deutschlands?", "Die Zugspitze"],
+    ["Welches ist der längste Fluss Afrikas?", "Der Nil"],
+    ["Wie heißt das höchste Gebäude der Welt?", "Burj Khalifa (Dubai)"],
+    E("Wie hoch ist die Zugspitze in Metern?", 2962, "2 962 m", 100),
+    ["Welches Land hat die längste Küstenlinie der Welt?", "Kanada"] ]},
+  { t:"Sport & Spiel", c:"#A78BFA", q:[
+    ["Wie viele Ringe hat das olympische Symbol?", "Fünf"],
+    ["Wie viele Spielerinnen oder Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?", "Sechs"],
+    ["Wie viele Punkte bringt ein Touchdown im American Football?", "Sechs"],
+    ["Wie viele Löcher hat ein normaler Golfplatz?", "18"],
+    ["In welcher Sportart gibt es den „Fosbury-Flop“?", "Hochsprung"] ]},
+  { t:"Food-Fakten", c:"#FF7A3D", q:[
+    ["Aus den Bohnen welcher Pflanze wird Schokolade gemacht?", "Kakao"],
+    ["Aus welchem Getreide wird Popcorn gemacht?", "Mais"],
+    ["Aus welchen gemahlenen Nüssen besteht Marzipan hauptsächlich?", "Mandeln"],
+    ["Welches Gewürz wird aus den Blütenfäden einer Krokus-Art gewonnen und ist das teuerste der Welt?", "Safran"],
+    E("Wie viele Liter Milch braucht man ungefähr für 1 kg Käse?", 10, "rund 10 Liter", 1) ]},
+  { t:"Weihnachts-Mix", c:"#FF4D6D", q:[
+    ["Wie heißt das Rentier mit der roten Nase?", "Rudolph"],
+    EM("🎄🏠🧒😱", "Kevin – Allein zu Haus", "Film"),
+    ["Wie heißt der grüne Weihnachtshasser, der in einer Höhle über Whoville lebt?", "Der Grinch"],
+    E("Wie viele Millionen Weihnachtsbäume werden in Deutschland jedes Jahr ungefähr verkauft?", 24, "rund 23 bis 25 Millionen", 1),
+    ["Wie heißt der Märchenfilm von 1973, der jedes Jahr an Weihnachten im Fernsehen läuft?", "Drei Haselnüsse für Aschenbrödel"] ]}
+ ]},
+ { name:"Board 6", values:[100,200,300,400,500], cats:[
+  { t:"Weltall & Sterne", c:"#2EE59D", q:[
+    ["Welcher Planet wird „der Rote Planet“ genannt?", "Mars"],
+    ["Welcher Planet hat die auffälligsten Ringe?", "Saturn"],
+    ["Wie heißt unsere Galaxie?", "Die Milchstraße"],
+    O("Ordnet nach dem Abstand zur Sonne – der nächste zuerst:\nErde · Merkur · Mars · Venus", "Merkur – Venus – Erde – Mars"),
+    E("Wie viele Kilometer ist der Mond im Durchschnitt von der Erde entfernt?", 384400, "rund 384 400 km", 20000) ]},
+  { t:"Kunst & Kultur", c:"#4FC3F7", q:[
+    EM("🐺👵🔴🧢", "Rotkäppchen", "Märchen"),
+    ["Welche Märchenfigur verliert auf der Schlosstreppe einen Schuh?", "Aschenputtel"],
+    ["Wer malte die Mona Lisa?", "Leonardo da Vinci"],
+    ["Welche drei Grundfarben gibt es im Farbkasten?", "Rot, Gelb und Blau"],
+    ["Welcher niederländische Maler schnitt sich einen Teil seines Ohres ab?", "Vincent van Gogh"] ]},
+  { t:"Internet & Technik", c:"#A78BFA", q:[
+    ["Welche Videoplattform gehört zu Google?", "YouTube"],
+    ["Wie heißt das Zeichen „@“ umgangssprachlich auf Deutsch?", "Klammeraffe"],
+    ["Wie heißt die kleinste Informationseinheit im Computer?", "Bit"],
+    ["Wie viele Bit ergeben ein Byte?", "8"],
+    ["Wer gründete 1975 zusammen mit Paul Allen die Firma Microsoft?", "Bill Gates"] ]},
+  { t:"Religionen der Welt", c:"#FF7A3D", q:[
+    ["Wie heißt das heilige Buch des Islam?", "Koran"],
+    ["Wie heißt das Gotteshaus der Juden?", "Synagoge"],
+    ["Wie heißt der jüdische Ruhetag, der am Freitagabend beginnt?", "Sabbat (Schabbat)"],
+    O("Ordnet zeitlich – wer lebte zuerst?\nJesus · Ashoka · Mohammed · Buddha", "Buddha – Ashoka – Jesus – Mohammed"),
+    ["Wie heißt die Pilgerfahrt nach Mekka – eine der fünf Säulen des Islam?", "Hadsch"] ]},
+  { t:"Emoji-Weihnacht", c:"#FF4D6D", q:[
+    EM("❄️👨", "Schneemann", "Wort"),
+    EM("🍷🔥", "Glühwein", "Wort"),
+    EM("📅🚪🍫", "Adventskalender", "Wort"),
+    EM("👦👧🍬🏠🧙‍♀️", "Hänsel und Gretel", "Märchen"),
+    EM("⭐👑👑👑🐫", "Die Heiligen Drei Könige", "Weihnachtsgeschichte") ]}
  ]}
 ];
+const TYPES = {
+  q:{ lbl:"Wissensfrage", ic:"" }, est:{ lbl:"🎯 Schätzfrage", ic:"🎯" }, list:{ lbl:"📝 Aufzählen", ic:"📝" },
+  who:{ lbl:"🕵️ Wer bin ich? · alle raten", ic:"🕵️" }, wf:{ lbl:"⚖️ Wahr oder falsch?", ic:"⚖️" }, emoji:{ lbl:"😎 Emoji-Rätsel", ic:"😎" },
+  order:{ lbl:"🔢 Reihenfolge", ic:"🔢" }, mix:{ lbl:"🔤 Buchstabensalat", ic:"🔤" }, odd:{ lbl:"🧩 Was passt nicht?", ic:"🧩" } };
+const norm = x => Array.isArray(x) ? { t:"q", q:x[0], a:x[1] } : x;
+const FINAL = { cat:"Rund um die Welt",
+  q:"Welche Millionenstadt liegt auf zwei Kontinenten und war Hauptstadt sowohl des Byzantinischen als auch des Osmanischen Reiches?",
+  a:"Istanbul (früher Konstantinopel)" };
 
-const COLORS = ["#FF7A3D", "#4FC3F7", "#2EE59D", "#A78BFA", "#FFD34D", "#FF4D6D"];
-const KEY = "jeopardy-jahresabschluss-v4";
-let S = null, cur = null, tmr = null, tleft = 0, judged = false, nTeams = 4;
+/* Abzug je Zeile. Doppelt-Felder: Punkte UND Abzug doppelt. */
+const PEN = { fest:[200,200,200,200,200], dein:[200,400,300,200,250], halb:[50,100,150,200,250], kein:[0,0,0,0,0] };
+const PENTXT = {
+  fest:"Jede falsche Antwort kostet 200, auf Doppelt-Feldern 400. Leichte Fragen kosten damit das Doppelte, schwere weniger als ihren Wert.",
+  dein:"100 → −200 · 200 → −400 · 300 → −300 · 400 → −200 · 500 → −250 (Doppelt-Felder jeweils doppelt).",
+  halb:"Falsch kostet die Hälfte des Feldwerts.",
+  kein:"Falsche Antworten kosten nichts." };
+
+const COLORS = ["#FF7A3D","#4FC3F7","#2EE59D","#A78BFA","#FFD34D","#FF4D6D","#F472B6","#A3E635"];
+const KEY = "wun9-weihnachts-jeopardy-v2";
+let S = null, cur = null, tmr = null, ftmr = null, tleft = 0, nTeams = 8;
 const $ = id => document.getElementById(id);
 const esc = t => { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
-function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); scrollTo(0, 0); }
+const fmt = n => String(n).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); scrollTo(0,0); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
 
-/* ---------- Hintergrund: schwebende Atome ---------- */
+/* Hintergrund */
 (function(){
   const bg = $("bg");
-  const atom = c => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="7" fill="${c}"/>
-    <g class="orb"><ellipse cx="50" cy="50" rx="44" ry="15" fill="none" stroke="${c}" stroke-width="2"/><circle cx="94" cy="50" r="4" fill="${c}"/></g>
-    <g class="orb orb2"><ellipse cx="50" cy="50" rx="15" ry="44" fill="none" stroke="${c}" stroke-width="2"/><circle cx="50" cy="6" r="4" fill="${c}"/></g></svg>`;
-  [[6,12,110,"#9FD8FF"],[84,8,80,"#FFB48F"],[72,70,140,"#C4B5FD"],[12,74,90,"#9FD8FF"],[46,86,70,"#FFB48F"]].forEach(([x,y,s,c],i) => {
-    const d = document.createElement("div"); d.className = "atom";
-    d.style.cssText = `left:${x}vw;top:${y}vh;width:${s}px;height:${s}px;animation-delay:${-i*4}s`;
-    d.innerHTML = atom(c); bg.appendChild(d);
+  [[6,12,110,"?"],[84,8,80,"❄"],[72,70,140,"!"],[12,74,90,"❄"],[46,86,70,"?"],[30,30,60,"★"]].forEach(([x,y,s,ch],i) => {
+    const d = document.createElement("div"); d.className = "fl"; d.textContent = ch;
+    d.style.cssText = `left:${x}vw;top:${y}vh;font-size:${s}px;animation-delay:${-i*4}s`; bg.appendChild(d);
   });
-  $("logoTiles").innerHTML = [["6","C","#2EE59D"],["8","O","#FF7A3D"],["1","H","#4FC3F7"],["?","!","#FFD34D"]]
+  $("logoTiles").innerHTML = [["1","Q","#2EE59D"],["2","U","#FF7A3D"],["3","I","#4FC3F7"],["4","Z","#FFD34D"]]
     .map(([n,s,c]) => `<div class="el" style="--c:${c}"><small>${n}</small>${s}</div>`).join("");
 })();
 
-
-/* ---------- Vollbild ---------- */
+/* Vollbild */
 const FS = {
   el: () => document.fullscreenElement || document.webkitFullscreenElement,
   on(){ const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
         if (f && !FS.el()) try{ const r = f.call(d); if (r && r.catch) r.catch(() => {}); }catch(e){} },
   off(){ const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && FS.el()) try{ f.call(document); }catch(e){} },
   toggle(){ FS.el() ? FS.off() : FS.on(); },
-  sync(){ document.querySelectorAll(".fsBtn").forEach(b => b.textContent = FS.el() ? "✕ Vollbild beenden" : "⛶ Vollbild"); }
+  sync(){ document.querySelectorAll(".fsBtn").forEach(b => b.textContent = FS.el() ? "✕ Vollbild" : "⛶ Vollbild"); }
 };
 document.querySelectorAll(".fsBtn").forEach(b => b.onclick = FS.toggle);
 document.addEventListener("fullscreenchange", FS.sync); document.addEventListener("webkitfullscreenchange", FS.sync);
 
-/* ---------- Start ---------- */
+/* Start */
 function drawSeg(){
   $("nSeg").innerHTML = "";
-  for (let n = 1; n <= 6; n++){
+  for (let n = 2; n <= 8; n++){
     const b = document.createElement("button"); b.textContent = n; b.className = n === nTeams ? "on" : "";
     b.onclick = () => { nTeams = n; drawSeg(); drawTeams(); }; $("nSeg").appendChild(b);
   }
 }
 function drawTeams(){
-  const old = [...document.querySelectorAll(".trow input")].map(i => i.value);
+  const old = [...document.querySelectorAll("#teamInputs input")].map(i => i.value);
   $("teamInputs").innerHTML = "";
   for (let i = 0; i < nTeams; i++)
     $("teamInputs").insertAdjacentHTML("beforeend", `<div class="trow"><span class="tdot" style="--c:${COLORS[i]}"></span>
-      <input maxlength="22" placeholder="Teamname ${i + 1}" value="${esc(old[i] || "")}"></div>`);
+      <input maxlength="20" placeholder="Team ${i + 1}" value="${esc(old[i] || "")}"></div>`);
 }
+const penHint = () => $("penHint").textContent = PENTXT[$("optPen").value];
+$("optPen").onchange = penHint; penHint();
 drawSeg(); drawTeams();
 if (load()) $("resumeBtn").style.display = "";
-$("resumeBtn").onclick = () => { FS.on(); S = load(); if (!S.hist) S.hist = []; renderBoard(); show("board"); };
+$("resumeBtn").onclick = () => { FS.on(); S = load(); S.round >= ROUNDS.length ? openFinal() : goBoard(S.round); };
+function pickSpecials(){
+  const sp = {};
+  ROUNDS.forEach((R, r) => {
+    const pool = [];
+    R.cats.forEach((c, ci) => R.values.forEach((v, i) => pool.push(`${r}-${ci}-${i}`)));
+    for (let k = pool.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+    pool.slice(0, 5).forEach(k => sp[k] = "dbl");
+  });
+  return sp;
+}
 $("startBtn").onclick = () => { FS.on();
-  const names = [...document.querySelectorAll(".trow input")].map((i, k) => i.value.trim() || `Team ${k + 1}`);
-  const doubles = ROUNDS.map(R => $("optDouble").checked ? [Math.floor(Math.random() * R.cats.length), 1 + Math.floor(Math.random() * 4)] : null);
-  S = { teams: names.map((n, i) => ({ name: n, color: COLORS[i], pts: 0 })), turn: 0, round: 0, used: {}, doubles, hist: [],
-        minus: $("optMinus").checked, time: +$("optTime").value, sound: $("optSound").checked };
-  save(); renderBoard(); show("board");
+  const names = [...document.querySelectorAll("#teamInputs input")].map((i, k) => i.value.trim() || `Team ${k + 1}`);
+  S = { teams: names.map((n, i) => ({ name: n, color: COLORS[i], pts: 0 })), turn: 0, round: 0, used: {}, hist: [],
+        specials: $("optSpecial").checked ? pickSpecials() : {}, pen: $("optPen").value, floor: $("optFloor").checked,
+        time: +$("optTime").value, sound: $("optSound").checked, final: { stage: 0, wager: {}, ok: {} } };
+  save(); goBoard(0);
 };
 
-/* ---------- Board ---------- */
+/* Punkte */
+const snap = () => JSON.stringify({ p: S.teams.map(t => t.pts), used: S.used, turn: S.turn, final: S.final });
+function pushHist(s){ S.hist.push(s || snap()); if (S.hist.length > 80) S.hist.shift(); }
+function addPts(ti, d){
+  const t = S.teams[ti], before = t.pts;
+  t.pts += d; if (S.floor && t.pts < 0) t.pts = Math.min(before, 0) < 0 ? t.pts : 0;
+  return t.pts - before;
+}
+function undo(){
+  if (!S || !S.hist.length) return;
+  const h = JSON.parse(S.hist.pop());
+  S.teams.forEach((t, i) => t.pts = h.p[i]); S.used = h.used; S.turn = h.turn; S.final = h.final;
+  clearInterval(tmr); save(); S.round >= ROUNDS.length ? openFinal() : goBoard(S.round);
+}
+$("undoBtn").onclick = undo;
+
+/* Board */
+function goBoard(r){ S.round = r; save(); renderBoard(); show("board"); }
+function renderTabs(){
+  $("tabs").innerHTML = "";
+  const FI = ROUNDS.length;
+  [...ROUNDS.map((R, i) => [R.name.replace("Board ", "B").replace(" · ", " "), i])].forEach(([t, i]) => {
+    const b = document.createElement("button"); b.className = "btn" + (i === S.round ? " on" : ""); b.textContent = t;
+    b.onclick = () => i === FI ? openFinal() : goBoard(i); $("tabs").appendChild(b);
+  });
+}
 function renderBoard(){
   const R = ROUNDS[S.round];
-  $("roundLabel").textContent = R.name + (S.round === 1 ? " · doppelte Punkte" : "");
-  $("roundBtn").textContent = S.round === 0 ? "Runde 2 ▶" : "◀ Runde 1";
+  $("roundLabel").textContent = R.name;
+  renderTabs();
   const g = $("grid");
   g.style.gridTemplateColumns = `repeat(${R.cats.length},minmax(0,1fr))`;
   g.style.gridTemplateRows = `minmax(7vh,auto) repeat(${R.values.length},minmax(0,1fr))`;
   g.innerHTML = "";
   R.cats.forEach(c => g.insertAdjacentHTML("beforeend", `<div class="cat" style="--c:${c.c}">${esc(c.t)}</div>`));
-  let nr = S.round * 30;
+  let nr = 0;
   R.values.forEach((v, i) => R.cats.forEach((c, ci) => {
     nr++;
     const k = `${S.round}-${ci}-${i}`, u = S.used[k];
     const el = document.createElement("button");
     el.className = "tile" + (u ? " used" : ""); el.style.setProperty("--c", c.c);
-    el.innerHTML = `<small>${nr}</small>${v}` +
-      (u ? `<div class="mark"><b style="color:${u.ok ? "var(--grn)" : "var(--red)"}">${u.ok ? "✓" : "✗"}</b><span style="color:${u.color}">${esc(u.team)}</span></div>` : "");
-    if (!u) el.onclick = () => openQ(S.round, ci, i);
+    const ic = TYPES[norm(c.q[i]).t].ic;
+    el.innerHTML = `<small>${nr}</small>${ic && !u ? `<span class="ic">${ic}</span>` : ""}${v}` + (u ? `<div class="mark"><b style="color:${u.ok ? "var(--grn)" : "var(--red)"}">${u.ok ? "✓" : "✗"}</b><span style="color:${u.color}">${esc(u.team)}</span></div>` : "");
+    el.onclick = () => u ? reopen(k) : openQ(S.round, ci, i);
     g.appendChild(el);
   }));
   renderScores();
+}
+let reopenArmed = null;
+function reopen(k){
+  if (reopenArmed !== k){ reopenArmed = k; setTimeout(() => { if (reopenArmed === k) reopenArmed = null; }, 2500); return; }
+  reopenArmed = null; pushHist(); delete S.used[k]; save(); renderBoard();   // Doppeltippen öffnet ein gespieltes Feld wieder
 }
 function renderScores(){
   const t = S.teams[S.turn];
   $("turnChip").textContent = t.name; $("turnChip").style.setProperty("--c", t.color);
   const mx = Math.max(500, ...S.teams.map(x => x.pts));
+  $("scores").className = S.teams.length > 6 ? "many" : "";
   $("scores").innerHTML = "";
   S.teams.forEach((tm, i) => {
     const d = document.createElement("div");
@@ -425,7 +688,6 @@ function renderScores(){
   });
   $("undoBtn").disabled = !S.hist.length;
 }
-$("roundBtn").onclick = () => { S.round = 1 - S.round; save(); renderBoard(); };
 let resetArmed = null;
 $("resetBtn").onclick = () => {
   const b = $("resetBtn");
@@ -433,45 +695,83 @@ $("resetBtn").onclick = () => {
     resetArmed = setTimeout(() => { resetArmed = null; b.textContent = "⟲ Neu"; b.classList.remove("ora"); }, 3000); return; }
   try{ localStorage.removeItem(KEY); }catch(e){} location.reload();
 };
-function undo(){
-  if (!S || !S.hist.length) return;
-  const h = S.hist.pop();
-  S.teams.forEach((t, i) => t.pts = h.pts[i]); S.turn = h.turn; delete S.used[h.key]; S.round = h.round;
-  save(); renderBoard(); show("board");
-}
-$("undoBtn").onclick = undo;
 
-/* ---------- Frage ---------- */
+/* Punkte von Hand */
+function drawPts(){
+  $("ptsRows").innerHTML = "";
+  S.teams.forEach((t, i) => {
+    const r = document.createElement("div"); r.className = "prow";
+    r.innerHTML = `<span class="tdot" style="--c:${t.color}"></span><span class="nm">${esc(t.name)}</span><span class="pt">${t.pts}</span>`;
+    [-100, -50, 50, 100].forEach(d => { const b = document.createElement("button"); b.textContent = (d > 0 ? "+" : "−") + Math.abs(d);
+      b.onclick = () => { pushHist(); t.pts += d; save(); drawPts(); renderScores(); }; r.appendChild(b); });
+    $("ptsRows").appendChild(r);
+  });
+}
+$("ptsBtn").onclick = () => { drawPts(); $("ptsModal").classList.add("on"); };
+$("ptsClose").onclick = () => $("ptsModal").classList.remove("on");
+
+/* Frage */
 const CIRC = 2 * Math.PI * 52;
-function openQ(r, c, i){
-  const R = ROUNDS[r], cat = R.cats[c], q = cat.q[i];
-  const dbl = S.doubles && S.doubles[r] && S.doubles[r][0] === c && S.doubles[r][1] === i;
-  cur = { r, c, i, val: R.values[i] * (dbl ? 2 : 1), q };
-  const t = S.teams[S.turn];
-  $("qcat").innerHTML = esc(cat.t) + (q[2] ? `<span class="badge">Schätzfrage</span>` : "");
+const T = () => S.teams[cur.turn];
+function acts(items){
+  const a = $("acts"); a.innerHTML = "";
+  items.forEach(it => {
+    if (it.lbl){ const s = document.createElement("div"); s.className = "albl"; s.textContent = it.lbl; a.appendChild(s); return; }
+    const b = document.createElement("button"); b.className = it.cls || "btn"; b.textContent = it.t;
+    if (it.c) b.style.setProperty("--c", it.c); b.onclick = it.fn; a.appendChild(b);
+  });
+}
+const teamBtns = (filter, fn) => S.teams.map((t, i) => filter(i) ? { t: t.name, cls: "tbtn", c: t.color, fn: () => fn(i) } : null).filter(Boolean);
+function commit(){ if (!cur.pushed){ pushHist(cur.snap); cur.pushed = true; } }
+function penalty(r, i, cat){ return PEN[S.pen][i]; }
+
+const DDHEAD = ["Jetzt wird’s heiß!", "Alles oder nichts!", "High Risk – High Reward!", "Doppel-Alarm!", "Achtung, Jackpot!", "Nervenkitzel pur!"];
+function openQ(r, c, i, go){
+  const R = ROUNDS[r], cat = R.cats[c], key = `${r}-${c}-${i}`, dbl = (S.specials || {})[key] === "dbl";
+  if (dbl && !go) return splash(r, c, i);
+  const it = norm(cat.q[i]);
+  cur = { r, c, i, key, cat, it, dbl, turn: S.turn, val: R.values[i] * (dbl ? 2 : 1), pen: penalty(r, i, cat) * (dbl ? 2 : 1), h: 1, tried: [], snap: snap(), pushed: false };
+  const t = T();
+  $("qcat").textContent = TYPES[it.t].lbl.includes(cat.t) ? TYPES[it.t].lbl : `${cat.t} · ${TYPES[it.t].lbl}`;
   $("qval").textContent = cur.val + " Punkte";
   $("qteam").textContent = t.name; $("qteam").style.setProperty("--c", t.color);
-  $("qdbl").style.display = dbl ? "block" : "none";
-  $("qtext").textContent = q[0].replace(/^Schätzfrage: /, "");
+  const d = $("qdbl"); d.className = "dbl";
+  d.textContent = dbl ? "★ DOPPELTE PUNKTE ★" : "";
+  d.style.display = d.textContent ? "block" : "none";
+  $("qtext").className = ""; $("qtext").innerHTML = ""; $("qtext").style.fontSize = ""; $("qx").innerHTML = "";
   $("qcard").className = "qcard glass"; $("result").style.display = "none";
-  ["rightBtn", "wrongBtn", "cancelBtn"].forEach(id => $(id).style.display = ""); $("nextBtn").style.display = "none";
   $("ring").style.display = S.time ? "" : "none";
-  judged = false; show("question"); startTimer();
+  show("question");
+  modeNormal();
 }
-function startTimer(){
+function splash(r, c, i){
+  const R = ROUNDS[r], cat = R.cats[c], v = R.values[i] * 2, p = penalty(r, i, cat) * 2, t = norm(cat.q[i]).t;
+  $("ddHead").textContent = DDHEAD[Math.floor(Math.random() * DDHEAD.length)];
+  $("ddInfo").innerHTML = false ? `Der beste Tipp bekommt <b style="color:var(--grn)">${v}</b> statt ${v / 2} Punkte!`
+    : t === "who" ? `Bis zu <b style="color:var(--grn)">${v}</b> Punkte – falsches Raten kostet nichts.`
+    : `Richtig: <b style="color:var(--grn)">+${v}</b> &nbsp;·&nbsp; Falsch: <b style="color:var(--red)">${p ? "−" + p : "±0"}</b>`;
+  $("ddTeam").textContent = S.teams[S.turn].name + " – traut ihr euch?"; $("ddTeam").style.color = S.teams[S.turn].color;
+  $("ddCat").textContent = `${cat.t} · ${R.values[i]}`;
+  $("dd").classList.remove("on"); void $("dd").offsetWidth; $("dd").classList.add("on");
+  confetti("#FFD34D", 120);
+  $("ddGo").onclick = () => { $("dd").classList.remove("on"); openQ(r, c, i, true); };
+}
+function startTimer(sec){
   clearInterval(tmr);
   const fg = $("ringFg"); fg.style.strokeDasharray = CIRC; $("ring").classList.remove("low");
-  if (!S.time) return;
-  tleft = S.time; fg.style.transition = "none"; fg.style.strokeDashoffset = 0; $("ringNum").textContent = tleft;
+  const total = sec || S.time; if (!total){ $("ring").style.display = "none"; return; }
+  $("ring").style.display = ""; cur.total = total;
+  tleft = total; fg.style.transition = "none"; fg.style.strokeDashoffset = 0; $("ringNum").textContent = tleft;
   requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.transition = ""; }));
   tmr = setInterval(() => {
     tleft--;
-    fg.style.strokeDashoffset = CIRC * (1 - Math.max(tleft, 0) / S.time);
+    fg.style.strokeDashoffset = CIRC * (1 - Math.max(tleft, 0) / total);
     $("ringNum").textContent = Math.max(tleft, 0);
     if (tleft <= 5) $("ring").classList.add("low");
     if (tleft <= 0){ clearInterval(tmr); if (S.sound) beep(); }
   }, 1000);
 }
+$("ring").onclick = () => { if (cur && !cur.done) startTimer(cur.total); };
 function beep(){
   try{
     const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
@@ -480,45 +780,160 @@ function beep(){
     g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .7); o.start(); o.stop(a.currentTime + .75);
   }catch(e){}
 }
-function judge(ok){
-  if (judged) return; judged = true; clearInterval(tmr);
-  const t = S.teams[S.turn];
-  S.hist.push({ pts: S.teams.map(x => x.pts), turn: S.turn, key: `${cur.r}-${cur.c}-${cur.i}`, round: cur.r });
-  const delta = ok ? cur.val : (S.minus ? -Math.round(cur.val / 2) : 0);
-  t.pts += delta;
-  S.used[`${cur.r}-${cur.c}-${cur.i}`] = { team: t.name, color: t.color, ok };
-  S.turn = (S.turn + 1) % S.teams.length;
-  save();
-  const q = cur.q;
-  $("rBig").textContent = ok ? `Richtig! +${delta}` : `Leider falsch ${delta < 0 ? delta : ""}`;
-  $("rBig").style.color = ok ? "var(--grn)" : "var(--red)";
-  $("rLbl").textContent = ok ? "" : "Die richtige Antwort";
-  $("rSol").textContent = q[1]; $("rSol").style.fontSize = ok ? "clamp(16px,min(1.8vw,3.4vh),30px)" : "";
-  $("rSol").style.color = ok ? "var(--mut)" : "#fff";
-  $("rTol").textContent = q[2] ? `Toleranz ${q[2]}` : "";
-  $("result").style.display = "flex";
+const cancelBtn = () => ({ t: "Zurück · Feld bleibt offen", cls: "btn back", fn: () => { clearInterval(tmr); goBoard(cur.r); } });
+function solText(){ return cur.it.a + (cur.it.tol ? `  (Toleranz ± ${fmt(cur.it.tol)})` : ""); }
+function finish(big, ok, used){
+  clearInterval(tmr); commit(); cur.done = true;
+  S.used[cur.key] = used; S.turn = (cur.turn + 1) % S.teams.length; save();
+  resetBig(); $("rBig").textContent = big; $("rBig").style.color = ok ? "var(--grn)" : "var(--red)";
+  $("rLbl").textContent = cur.it.t === "list" ? "Mögliche Antworten" : "Lösung"; $("rSol").textContent = solText();
+  $("result").style.display = "flex"; $("ring").style.display = "none";
   $("qcard").classList.add(ok ? "ok" : "no");
-  ["rightBtn", "wrongBtn", "cancelBtn"].forEach(id => $(id).style.display = "none");
-  $("ring").style.display = "none"; $("nextBtn").style.display = "";
-  if (ok) confetti(t.color); else { $("qcard").classList.remove("shake"); void $("qcard").offsetWidth; $("qcard").classList.add("shake"); }
+  if (!ok){ $("qcard").classList.remove("shake"); void $("qcard").offsetWidth; $("qcard").classList.add("shake"); }
+  acts([{ t: "Weiter ▶", cls: "jbtn go", fn: () => goBoard(cur.r) }]);
 }
-function next(){ renderBoard(); show("board"); }
-$("rightBtn").onclick = () => judge(true);
-$("wrongBtn").onclick = () => judge(false);
-$("nextBtn").onclick = next;
-$("cancelBtn").onclick = () => { clearInterval(tmr); show("board"); };
+function partial(txt, ok){
+  $("rBig").textContent = txt; $("rBig").style.color = ok ? "var(--grn)" : "var(--red)";
+  $("rLbl").textContent = ""; $("rSol").textContent = ""; $("result").style.display = "flex";
+}
+
+/* normale Frage: Team am Zug antwortet, danach dürfen alle anderen klauen */
+function modeNormal(){
+  $("qtext").textContent = cur.it.q;
+  if (cur.it.t === "emoji"){ $("qtext").className = "big"; }
+  if (cur.it.t === "mix"){ $("qtext").className = "mix"; $("qx").innerHTML = `<div class="note">Nur das Team am Zug darf antworten – hier wird nicht geklaut.</div>`; if (cur.it.q.length > 20) $("qtext").style.fontSize = "clamp(30px,min(4.2vw,8vh),80px)"; }
+  if (cur.it.hint) $("qtext").insertAdjacentHTML("beforeend", `<span class="qsub" style="letter-spacing:0;color:var(--mut)">${cur.it.t === "mix" ? "Thema: " : "Gesucht: "}${esc(cur.it.hint)}</span>`);
+  if (cur.it.t === "est") $("qtext").insertAdjacentHTML("beforeend", `<span class="qsub">${cur.it.tol ? `Schätzfrage – richtig, wenn die Antwort höchstens ${fmt(cur.it.tol)} daneben liegt` : "Schätzfrage – die Zahl muss genau stimmen"}</span>`);
+  if (cur.it.t === "wf") $("qtext").insertAdjacentHTML("beforeend", `<span class="qsub">Wahr oder falsch?</span>`);
+  if (cur.it.t === "odd") $("qtext").insertAdjacentHTML("beforeend", `<span class="qsub">Welcher Begriff passt nicht – und warum?</span>`);
+  if (cur.it.t === "list") $("qtext").insertAdjacentHTML("beforeend", `<span class="qsub">Das Team nennt die Begriffe laut, bevor die Zeit abläuft. Jeder Begriff darf nur einmal vorkommen.</span>`);
+  startTimer();
+  acts([
+    { t: "✓ Richtig", cls: "jbtn ok", fn: () => { commit(); const d = addPts(cur.turn, cur.val); confetti(T().color); finish(`Richtig! +${d}`, true, { team: T().name, color: T().color, ok: true }); } },
+    { t: "✗ Falsch", cls: "jbtn no", fn: wrong }, cancelBtn() ]);
+}
+function wrong(){
+  clearInterval(tmr); commit();
+  const d = cur.pen ? addPts(cur.turn, -cur.pen) : 0;
+  cur.tried.push(cur.turn); cur.first = `${T().name}: falsch${d ? " (−" + Math.abs(d) + ")" : ""}`;
+  partial(cur.first, false);
+  $("qcard").classList.remove("shake"); void $("qcard").offsetWidth; $("qcard").classList.add("shake");
+  if (cur.it.t === "mix"){ finish(`${cur.first} – beim Buchstabensalat wird nicht geklaut`, false, { team: T().name, color: T().color, ok: false }); return; }
+  stealMenu();
+}
+function nextStealer(){
+  const n = S.teams.length;
+  for (let k = 1; k < n; k++){ const i = (cur.turn + k) % n; if (!cur.tried.includes(i)) return i; }
+  return -1;
+}
+function stealMenu(){
+  const i = nextStealer();
+  if (i < 0){ finish("Keiner wusste es", false, { team: T().name, color: T().color, ok: false }); return; }
+  steal(i);
+}
+function steal(i){
+  const t = S.teams[i], half = Math.round(cur.val / 2 / 10) * 10;
+  startTimer(Math.min(S.time || 15, 15));
+  $("qteam").textContent = t.name + " klaut"; $("qteam").style.setProperty("--c", t.color);
+  partial(`${cur.first}\n${t.name} darf klauen – richtig +${half}, falsch kein Abzug`, true); $("rBig").style.color = "var(--yel)";
+  $("rBig").style.whiteSpace = "pre-line"; $("rBig").style.fontSize = "clamp(22px,min(2.6vw,4.6vh),44px)";
+  acts([ { t: `✓ Richtig +${half}`, cls: "jbtn ok", fn: () => { resetBig(); const d = addPts(i, half); confetti(t.color); finish(`${t.name} klaut +${d}`, true, { team: t.name, color: t.color, ok: true }); } },
+         { t: "✗ Falsch – nächstes Team", cls: "jbtn no", fn: () => { clearInterval(tmr); cur.tried.push(i); stealMenu(); } },
+         { t: "Auflösen", cls: "btn back", fn: () => { resetBig(); finish("Keiner wusste es", false, { team: T().name, color: T().color, ok: false }); } } ]);
+}
+function resetBig(){ $("rBig").style.whiteSpace = ""; $("rBig").style.fontSize = ""; $("qteam").textContent = T().name; $("qteam").style.setProperty("--c", T().color); }
+
+/* Schätzfrage: alle Teams schätzen */
+function parseNum(s){
+  s = String(s).trim().replace(/\s/g, ""); if (!s) return NaN;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  return parseFloat(s);
+}
+function modeEst(){
+  $("qtext").textContent = cur.it.q;
+  $("qx").innerHTML = `<div class="note" style="margin-bottom:10px">Am nächsten dran: ${cur.val} Punkte · Zweitbester: ${cur.val / 2} Punkte · kein Abzug${cur.it.tol ? ` · Toleranz ± ${fmt(cur.it.tol)} (alle innerhalb zählen als genau richtig)` : ""}</div><div class="estgrid" id="estIn"></div>`;
+  S.teams.forEach(t => $("estIn").insertAdjacentHTML("beforeend", `<div class="trow"><span class="tdot" style="--c:${t.color}"></span><span class="tname" style="max-width:45%">${esc(t.name)}</span><input inputmode="decimal" placeholder="Schätzung"></div>`));
+  startTimer();
+  acts([{ t: "Auswerten ▶", cls: "jbtn go", fn: evalEst }, cancelBtn()]);
+}
+function evalEst(){
+  const ins = [...document.querySelectorAll("#estIn input")];
+  const rows = S.teams.map((t, i) => ({ i, v: parseNum(ins[i].value) })).filter(x => !isNaN(x.v));
+  if (!rows.length){ $("qx").querySelector(".note").textContent = "Bitte mindestens eine Schätzung eintragen."; return; }
+  const sol = cur.it.n;
+  const tol = cur.it.tol || 0;
+  rows.forEach(x => x.d = Math.max(0, Math.abs(x.v - sol) - tol)); rows.sort((a, b) => a.d - b.d);
+  const ds = [...new Set(rows.map(x => x.d))];
+  commit();
+  rows.forEach(x => { x.p = x.d === ds[0] ? cur.val : (ds.length > 1 && x.d === ds[1] ? cur.val / 2 : 0); x.w = x.d === ds[0] ? 1 : x.p ? 2 : 0; if (x.p) addPts(x.i, x.p); });
+  $("qx").innerHTML = `<div class="estres">${rows.map((x, k) => { const t = S.teams[x.i];
+    return `<div class="erow ${x.w ? "w" + x.w : ""}"><span>${k + 1}.</span><span style="color:${t.color}">${esc(t.name)}</span><span>${fmt(x.v)}</span><span style="color:var(--mut)">daneben: ${fmt(+Math.abs(x.v - sol).toFixed(3))}</span><span>${x.p ? "+" + x.p : ""}</span></div>`; }).join("")}</div>`;
+  const win = rows.filter(x => x.w === 1).map(x => S.teams[x.i]);
+  confetti(win[0].color);
+  finish(`Am nächsten: ${win.map(t => t.name).join(" & ")}`, true, { team: win.map(t => t.name).join(" & "), color: win[0].color, ok: true });
+}
+
+/* Wer bin ich? Hinweis für Hinweis, jedes Team darf raten */
+const whoPts = h => Math.round(cur.val * (4 - h) / 3 / 10) * 10;
+function modeWho(){
+  const hs = cur.it.h;
+  $("qtext").innerHTML = hs.slice(0, cur.h).map((x, k) => `<div class="hint"><b>${k + 1}.</b>${esc(x)}</div>`).join("");
+  $("qval").textContent = `jetzt ${whoPts(cur.h)} Punkte`;
+  $("qx").innerHTML = `<div class="note">Alle Teams dürfen raten (melden!) – falsches Raten kostet nichts.</div>`;
+  if (cur.h === 1) startTimer();
+  acts([ ...(cur.h < 3 ? [{ t: `Nächster Hinweis ▶ (dann ${whoPts(cur.h + 1)})`, cls: "jbtn go", fn: () => { cur.h++; modeWho(); } }] : []),
+         { lbl: "Richtig geraten hat:" },
+         ...teamBtns(() => true, i => { commit(); const t = S.teams[i]; const d = addPts(i, whoPts(cur.h)); confetti(t.color); finish(`${t.name} +${d}`, true, { team: t.name, color: t.color, ok: true }); }),
+         { t: "Keiner · Auflösen", cls: "btn", fn: () => finish("Keiner kam drauf", false, { team: "–", color: "#fff", ok: false }) },
+         ...(cur.h === 1 ? [cancelBtn()] : []) ]);
+}
+
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); undo(); return; }
-  if (e.key.toLowerCase() === "v" && !(e.target instanceof HTMLInputElement)){ FS.toggle(); return; }
-  if (!$("question").classList.contains("active")) return;
+  if (e.target instanceof HTMLInputElement) return;
+  if (e.key.toLowerCase() === "v"){ FS.toggle(); return; }
+  if (!$("question").classList.contains("active") || !cur) return;
   const k = e.key.toLowerCase();
-  if (!judged && k === "r") judge(true);
-  else if (!judged && k === "f") judge(false);
-  else if (judged && (k === "enter" || k === " ")){ e.preventDefault(); next(); }
-  else if (!judged && k === "escape"){ clearInterval(tmr); show("board"); }
+  if (cur.done && (k === "enter" || k === " ")){ e.preventDefault(); goBoard(cur.r); }
 });
 
-/* ---------- Konfetti ---------- */
+/* Finale */
+const fmax = t => Math.max(t.pts, 500);
+function openFinal(){ S.round = ROUNDS.length; save(); $("fcat").textContent = "Kategorie: " + FINAL.cat; renderFinal(); show("final"); }
+function renderFinal(){
+  const F = S.final, B = $("fbody"); clearInterval(ftmr);
+  if (F.stage === 0){
+    B.innerHTML = `<div class="fbig" style="font-size:clamp(20px,2.2vw,36px)">Jedes Team schreibt geheim auf, wie viele Punkte es setzt.<br><span style="color:var(--mut);font-size:.75em">Erlaubt: bis zum eigenen Punktestand – mindestens aber 500, damit auch Teams mit wenig Punkten voll mitspielen.</span></div>
+      <div class="frows">${S.teams.map((t, i) => `<div class="frow"><span class="tdot" style="--c:${t.color}"></span><span class="nm">${esc(t.name)}<br><span class="mx">${t.pts} Punkte · max. ${fmax(t)}</span></span><input id="w${i}" inputmode="numeric" value="${F.wager[i] ?? ""}" placeholder="0"></div>`).join("")}</div>
+      <button class="btn ora" id="fGo" style="font-size:20px;padding:14px 26px">Einsätze speichern · Frage zeigen ▶</button>`;
+    $("fGo").onclick = () => { S.teams.forEach((t, i) => { const v = parseInt($("w" + i).value) || 0; F.wager[i] = Math.max(0, Math.min(fmax(t), v)); }); F.stage = 1; save(); renderFinal(); };
+  } else if (F.stage === 1){
+    B.innerHTML = `<div class="fbig">${esc(FINAL.q)}</div><div class="fcount" id="fc">60</div><div class="note">Alle Teams schreiben ihre Antwort auf.</div><button class="btn ora" id="fSol" style="font-size:20px;padding:14px 26px">Auflösen ▶</button>`;
+    let s = 60; ftmr = setInterval(() => { s--; $("fc").textContent = Math.max(s, 0); if (s <= 0){ clearInterval(ftmr); if (S.sound) beep(); } }, 1000);
+    $("fSol").onclick = () => { F.stage = 2; save(); renderFinal(); };
+  } else if (F.stage === 2){
+    B.innerHTML = `<div class="fbig" style="font-size:clamp(18px,1.8vw,30px);color:var(--mut)">${esc(FINAL.q)}</div><div class="fbig" style="color:var(--grn)">${esc(FINAL.a)}</div>
+      <div class="frows">${S.teams.map((t, i) => `<div class="frow"><span class="tdot" style="--c:${t.color}"></span><span class="nm">${esc(t.name)}<br><span class="mx">Einsatz ${F.wager[i] || 0}</span></span><div class="ox"><button class="y${F.ok[i] === true ? " on" : ""}" data-i="${i}" data-v="1">✓</button><button class="n${F.ok[i] === false ? " on" : ""}" data-i="${i}" data-v="0">✗</button></div></div>`).join("")}</div>
+      <button class="btn ora" id="fEval" style="font-size:20px;padding:14px 26px">Punkte verrechnen ▶</button>`;
+    B.querySelectorAll(".ox button").forEach(b => b.onclick = () => { F.ok[b.dataset.i] = b.dataset.v === "1"; save(); renderFinal(); });
+    $("fEval").onclick = () => { pushHist(); S.teams.forEach((t, i) => { const w = F.wager[i] || 0; if (F.ok[i] === true) t.pts += w; else if (F.ok[i] === false) addPts(i, -w); });
+      F.stage = 3; save(); renderFinal(); confetti("#FFD34D"); };
+  } else {
+    B.innerHTML = `<div class="fbig" style="color:var(--grn)">${esc(FINAL.a)}</div>
+      <div class="frows">${S.teams.map((t, i) => { const w = F.wager[i] || 0, ok = F.ok[i];
+        return `<div class="frow"><span class="tdot" style="--c:${t.color}"></span><span class="nm">${esc(t.name)}</span><b style="color:${ok ? "var(--grn)" : "var(--red)"}">${ok ? "+" + w : ok === false ? "−" + w : "±0"}</b><b style="width:70px;text-align:right">${t.pts}</b></div>`; }).join("")}</div>
+      <button class="btn ora" id="fEnd" style="font-size:22px;padding:16px 30px">🏆 Zur Siegerehrung</button>`;
+    $("fEnd").onclick = ceremony;
+  }
+}
+$("fBack").onclick = () => goBoard(0);
+let fResetArmed = null;
+$("fReset").onclick = () => { const b = $("fReset");
+  if (!fResetArmed){ b.textContent = "Sicher? Nochmal tippen"; fResetArmed = setTimeout(() => { fResetArmed = null; b.textContent = "Finale neu"; }, 3000); return; }
+  clearTimeout(fResetArmed); fResetArmed = null; b.textContent = "Finale neu"; S.final = { stage: 0, wager: {}, ok: {} }; save(); renderFinal(); };
+
+/* Konfetti */
 const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = null;
 function sizeCv(){ cv.width = innerWidth; cv.height = innerHeight; } addEventListener("resize", sizeCv); sizeCv();
 function confetti(col, n = 170){
@@ -535,8 +950,8 @@ function loop(){
   raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), null);
 }
 
-/* ---------- Siegerehrung ---------- */
-$("endBtn").onclick = () => {
+/* Siegerehrung */
+function ceremony(){
   const rank = [...S.teams].sort((a, b) => b.pts - a.pts);
   const order = [1, 0, 2].filter(k => rank[k]);
   const H = { 0: "36vh", 1: "28vh", 2: "22vh" };
@@ -545,8 +960,9 @@ $("endBtn").onclick = () => {
   $("rest").innerHTML = rank.slice(3).map((t, i) => `${i + 4}. ${esc(t.name)} – ${t.pts} Punkte`).join(" · ");
   show("end");
   setTimeout(() => confetti(rank[0].color, 260), 300); setTimeout(() => confetti(rank[0].color, 200), 1100);
-};
-$("backBtn").onclick = () => { renderBoard(); show("board"); };
+}
+$("endBtn").onclick = ceremony;
+$("backBtn").onclick = () => goBoard(S.round >= ROUNDS.length ? 0 : S.round);
 </script>
 </body>
 </html>
