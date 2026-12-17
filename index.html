@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060A18">
+<title>Jeopardy · Jahresabschluss Chemie 11</title>
+<style>
+:root{
+  --base:#060A18; --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.10); --line:rgba(255,255,255,.13);
+  --txt:#EEF3FB; --mut:#98A8C4; --ora:#FF7A3D; --yel:#FFD34D; --grn:#2EE59D; --red:#FF4D6D; --cy:#4FC3F7; --vio:#A78BFA;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;color:var(--txt);background:var(--base);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;touch-action:manipulation}
+body{overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+
+/* ===== Hintergrund ===== */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
+.b1{background:radial-gradient(circle,#FF6A2B 0%,transparent 65%);top:-25vmax;left:-15vmax}
+.b2{background:radial-gradient(circle,#2F7BFF 0%,transparent 65%);bottom:-30vmax;right:-15vmax;animation-duration:32s;animation-delay:-8s}
+.b3{background:radial-gradient(circle,#8B5CF6 0%,transparent 65%);top:20vh;left:35vw;width:45vmax;height:45vmax;animation-duration:38s;animation-delay:-14s;opacity:.4}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.12)}100%{transform:translate(-6vw,10vh) scale(.95)}}
+.grid{position:absolute;inset:0;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+.atom{position:absolute;opacity:.16;animation:float 18s ease-in-out infinite alternate}
+.atom svg{width:100%;height:100%}
+.atom .orb{transform-origin:50px 50px;animation:spin 9s linear infinite}
+.atom .orb2{animation-duration:13s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{to{transform:translateY(-4vh) rotate(8deg)}}
+
+/* ===== Grundgerüst ===== */
+.screen{position:relative;z-index:1;display:none;min-height:100vh;min-height:100dvh;padding:clamp(10px,2.2vh,24px) clamp(12px,2.4vw,36px)}
+.screen.active{display:flex;flex-direction:column}
+#board.active,#question.active{height:100vh;height:100dvh;overflow:hidden}
+.eyebrow{font-size:clamp(10px,.9vw,14px);letter-spacing:.28em;font-weight:800;color:var(--ora);text-transform:uppercase}
+h1{margin:0;font-weight:800;font-size:clamp(22px,2.6vw,44px)}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.btn{border-radius:14px;padding:12px 20px;font-weight:800;font-size:clamp(14px,1.1vw,18px);background:var(--glass2);border:1px solid var(--line);transition:transform .12s,background .15s}
+.btn:active{transform:scale(.96)}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.ora{background:linear-gradient(135deg,#FF9A5A,#F0541E);border:0;box-shadow:0 8px 26px rgba(255,122,61,.35)}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* ===== Setup ===== */
+#setup{align-items:center;justify-content:center;gap:clamp(12px,2.4vh,26px)}
+.hero{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap;justify-content:center;text-align:left}
+.hero h1{font-size:clamp(36px,5.2vw,86px);line-height:.95;letter-spacing:-.02em;
+  background:linear-gradient(120deg,#fff 20%,#FFB48F 55%,#9FD8FF 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tiles{display:flex;gap:8px}
+.el{width:clamp(50px,4.6vw,78px);aspect-ratio:.9;border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:clamp(22px,2.2vw,36px);border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);
+  box-shadow:0 0 24px color-mix(in srgb,var(--c) 35%,transparent)}
+.el small{position:absolute;top:4px;left:6px;font-size:clamp(8px,.7vw,11px);font-weight:700;opacity:.85}
+.panel{width:min(980px,100%);padding:clamp(16px,2.4vw,30px)}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.phead b{font-size:clamp(16px,1.4vw,22px)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{width:clamp(38px,3vw,48px);height:clamp(38px,3vw,48px);border-radius:12px;background:var(--glass2);border:1px solid var(--line);font-weight:800;font-size:18px}
+.seg button.on{background:linear-gradient(135deg,#FF9A5A,#F0541E);border-color:transparent}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.trow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.tdot{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:0 0 14px var(--c);background:var(--c)}
+.trow input{flex:1;min-width:0;background:transparent;border:0;color:var(--txt);font:inherit;font-size:clamp(16px,1.3vw,20px);font-weight:700;outline:none}
+.trow input::placeholder{color:#6F84A3}
+.opts{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:16px;color:var(--mut);font-size:clamp(13px,1vw,16px)}
+.opts select{background:#0E1730;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+label.ck{display:flex;gap:8px;align-items:center;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--ora)}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.foot .btn{font-size:clamp(16px,1.3vw,20px);padding:14px 26px}
+
+/* ===== Board ===== */
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:clamp(8px,1.4vh,16px);flex-wrap:wrap}
+.turn{display:flex;align-items:center;gap:12px}
+.chip{padding:6px 18px;border-radius:30px;font-weight:900;font-size:clamp(16px,1.8vw,30px);color:#0A1020;box-shadow:0 0 26px color-mix(in srgb,var(--c) 55%,transparent);background:var(--c)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .btn{padding:10px 14px}
+#grid{flex:1;display:grid;gap:clamp(5px,1vh,12px) clamp(5px,.8vw,12px);min-height:0}
+.cat{border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;
+  font-size:clamp(11px,1.25vw,21px);line-height:1.12;padding:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  border-bottom:4px solid var(--c);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tile{position:relative;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;
+  font-size:clamp(20px,min(2.8vw,5vh),52px);color:#fff;min-height:0;overflow:hidden;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 88%,#fff 12%),color-mix(in srgb,var(--c) 62%,#000 38%));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-120%);transition:transform .6s}
+.tile:hover::after{transform:translateX(120%)}
+.tile:hover{transform:translateY(-3px)}
+.tile:active{transform:scale(.96)}
+.tile small{position:absolute;top:5px;left:8px;font-size:clamp(8px,.7vw,12px);font-weight:700;opacity:.8}
+.tile.used{background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);color:transparent;cursor:default;transform:none}
+.tile.used::after{display:none}
+.mark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:clamp(10px,.85vw,14px);font-weight:700;text-align:center;padding:4px}
+.mark b{font-size:clamp(16px,1.5vw,26px)}
+#scores{display:flex;gap:clamp(6px,1vw,14px);justify-content:center;margin-top:clamp(8px,1.4vh,16px);flex-wrap:wrap}
+.team{flex:1 1 150px;max-width:240px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;transition:.2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.team.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 30px color-mix(in srgb,var(--c) 45%,transparent)}
+.tube{width:22px;height:clamp(44px,7vh,80px);border:3px solid rgba(255,255,255,.75);border-top:none;border-radius:0 0 12px 12px;position:relative;overflow:hidden;flex:none}
+.tube::before{content:"";position:absolute;top:0;left:-6px;right:-6px;height:3px;background:rgba(255,255,255,.75)}
+.liq{position:absolute;left:0;right:0;bottom:0;background:var(--c);transition:height .9s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 14px var(--c)}
+.tname{font-weight:800;font-size:clamp(12px,1.05vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpts{font-weight:900;font-size:clamp(22px,2.2vw,38px);line-height:1}
+.tturn{font-size:10px;letter-spacing:.2em;font-weight:800;color:var(--c);height:12px}
+
+/* ===== Frage ===== */
+#question{align-items:center;gap:clamp(8px,1.6vh,18px)}
+.qhead{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qcat{font-weight:800;font-size:clamp(14px,1.5vw,24px);color:var(--mut)}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:900;font-size:clamp(12px,1vw,17px);margin-left:8px;background:var(--yel);color:#3A2600}
+.qval{font-weight:900;font-size:clamp(18px,1.9vw,32px)}
+.qcard{width:min(1400px,100%);flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:3vh 4vw;position:relative;transition:box-shadow .3s,border-color .3s}
+.qcard.ok{border-color:var(--grn);box-shadow:0 0 0 3px var(--grn),0 0 80px rgba(46,229,157,.45)}
+.qcard.no{border-color:var(--red);box-shadow:0 0 0 3px var(--red),0 0 80px rgba(255,77,109,.45)}
+#qtext{font-size:clamp(24px,min(3.4vw,6vh),60px);font-weight:700;line-height:1.28}
+.dbl{position:absolute;top:-18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#FFE27A,#FFB800);color:#3A2600;
+  padding:7px 24px;border-radius:30px;font-weight:900;letter-spacing:.1em;font-size:clamp(14px,1.5vw,24px);display:none;box-shadow:0 0 30px rgba(255,211,77,.6);white-space:nowrap}
+#result{display:none;margin-top:3vh;flex-direction:column;align-items:center;gap:1vh}
+#result .big{font-size:clamp(30px,min(4vw,7vh),72px);font-weight:900}
+#result .sol{font-size:clamp(20px,min(2.4vw,4.5vh),42px);font-weight:700}
+#result .lbl{font-size:clamp(13px,1.1vw,18px);color:var(--mut);font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+#result .tol{color:var(--yel);font-size:clamp(14px,1.3vw,22px);font-weight:700}
+.qfoot{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);width:100%;flex-wrap:wrap}
+.ring{position:relative;width:clamp(84px,min(9vw,15vh),150px);aspect-ratio:1}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.ring .bgc{stroke:rgba(255,255,255,.12)}
+.ring .fg{stroke:var(--cy);transition:stroke-dashoffset 1s linear,stroke .3s;filter:drop-shadow(0 0 8px currentColor)}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(24px,min(2.8vw,5vh),48px)}
+.ring.low .fg{stroke:var(--red)}
+.ring.low .num{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.jbtn{min-width:clamp(170px,18vw,300px);padding:clamp(16px,2.6vh,28px) clamp(22px,2.4vw,44px);border-radius:20px;font-size:clamp(22px,2.2vw,38px);font-weight:900}
+.jbtn.ok{background:linear-gradient(135deg,#4BF0AE,#12B97A);color:#03251A;box-shadow:0 10px 30px rgba(46,229,157,.35)}
+.jbtn.no{background:linear-gradient(135deg,#FF7189,#D92E4E);box-shadow:0 10px 30px rgba(255,77,109,.35)}
+.jbtn.go{background:linear-gradient(135deg,#FF9A5A,#F0541E);box-shadow:0 10px 30px rgba(255,122,61,.35)}
+.jbtn:active{transform:scale(.95)}
+.back{font-size:14px;padding:10px 16px}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
+
+/* ===== Ende ===== */
+#end{align-items:center;justify-content:center;text-align:center;gap:2vh}
+#podium{display:flex;align-items:flex-end;gap:2vw;margin:3vh 0 1vh}
+.pod{width:clamp(120px,15vw,250px);border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:14px;
+  background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 50%,#000 50%));box-shadow:0 0 50px color-mix(in srgb,var(--c) 50%,transparent)}
+.pod .pl{font-size:clamp(40px,5vw,84px);font-weight:900;line-height:1}
+.pod .nm{font-size:clamp(14px,1.6vw,28px);font-weight:900;padding:6px 10px}
+.pod .pt{font-size:clamp(20px,2.4vw,40px);font-weight:900}
+#rest{color:var(--mut);font-size:clamp(14px,1.4vw,24px)}
+@media (max-height:620px){ .tube{display:none} .cat{padding:3px} }
+</style>
+</head>
+<body>
+<div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
+<canvas id="fx"></canvas>
+
+<!-- ===== START ===== -->
+<section id="setup" class="screen active">
+  <div class="hero">
+    <div><div class="eyebrow">Chemie 11 · Jahresabschluss</div><h1>Das große<br>Jeopardy</h1></div>
+    <div class="tiles" id="logoTiles"></div>
+  </div>
+  <div class="panel glass">
+    <div class="phead"><b>Teams</b><div class="seg" id="nSeg"></div></div>
+    <div class="tgrid" id="teamInputs"></div>
+    <div class="opts">
+      <span>Zeit pro Frage <select id="optTime"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">ohne</option></select></span>
+      <label class="ck"><input type="checkbox" id="optMinus" checked> Falsch = halbe Punkte Abzug</label>
+      <label class="ck"><input type="checkbox" id="optDouble" checked> Verstecktes Doppelt-Feld</label>
+      <label class="ck"><input type="checkbox" id="optSound" checked> Ton bei Zeitablauf</label>
+    </div>
+    <div class="foot">
+      <button class="btn fsBtn">⛶ Vollbild</button>
+      <button class="btn" id="resumeBtn" style="display:none">Spielstand fortsetzen</button>
+      <button class="btn ora" id="startBtn">Spiel starten ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BOARD ===== -->
+<section id="board" class="screen">
+  <div class="top">
+    <div><div class="eyebrow" id="roundLabel">Runde 1</div>
+      <div class="turn"><span class="chip" id="turnChip">Team</span><h1>ist am Zug</h1></div></div>
+    <div class="tools">
+      <button class="btn" id="undoBtn">↶ Rückgängig</button>
+      <button class="btn" id="roundBtn">Runde 2 ▶</button>
+      <button class="btn ora" id="endBtn">🏆 Siegerehrung</button>
+      <button class="btn fsBtn">⛶ Vollbild</button>
+      <button class="btn" id="resetBtn" title="Neues Spiel">⟲ Neu</button>
+    </div>
+  </div>
+  <div id="grid"></div>
+  <div id="scores"></div>
+</section>
+
+<!-- ===== FRAGE ===== -->
+<section id="question" class="screen">
+  <div class="qhead">
+    <div class="qcat" id="qcat"></div>
+    <span class="chip" id="qteam"></span>
+    <div class="qval" id="qval"></div>
+  </div>
+  <div class="qcard glass" id="qcard">
+    <div class="dbl" id="qdbl">★ DOPPELTE PUNKTE ★</div>
+    <div id="qtext"></div>
+    <div id="result"><div class="big" id="rBig"></div><div class="lbl" id="rLbl"></div><div class="sol" id="rSol"></div><div class="tol" id="rTol"></div></div>
+  </div>
+  <div class="qfoot" id="qfoot">
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+        <circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"/></svg>
+      <div class="num" id="ringNum"></div>
+    </div>
+    <button class="jbtn ok" id="rightBtn">✓ Richtig</button>
+    <button class="jbtn no" id="wrongBtn">✗ Falsch</button>
+    <button class="jbtn go" id="nextBtn" style="display:none">Weiter ▶</button>
+    <button class="btn back" id="cancelBtn">Zurück · Frage bleibt offen</button>
+  </div>
+</section>
+
+<!-- ===== ENDE ===== -->
+<section id="end" class="screen">
+  <div class="eyebrow">Siegerehrung</div>
+  <h1 style="font-size:clamp(30px,4vw,64px)">Und gewonnen hat …</h1>
+  <div id="podium"></div>
+  <div id="rest"></div>
+  <button class="btn" id="backBtn" style="margin-top:2vh">Zurück zum Board</button>
+</section>
+
+<script>
+/* ==========================================================================
+   FRAGEN – hier lassen sich alle Fragen und Lösungen bearbeiten.
+   Format: [Frage, Lösung]  oder bei Schätzfragen: ["Schätzfrage: …", Lösung, Toleranz]
+   ========================================================================== */
+const ROUNDS = [
+ { name: "Runde 1", values: [100, 200, 300, 400, 500], cats: [
+  { t: "Chemie-Chaos", c: "#FF7A3D", q: [
+    ["Aus welchem Element besteht ein Diamant?", "Kohlenstoff"],
+    ["Wie lautet der chemische Name von Kochsalz?", "Natriumchlorid"],
+    ["Welcher Stoff in Zahnpasta schützt die Zähne vor Karies?", "Fluorid"],
+    ["Welches Gas schützt uns hoch in der Atmosphäre vor UV-Strahlung?", "Ozon"],
+    ["Wie heißt das Verfahren, mit dem aus Stickstoff und Wasserstoff Ammoniak für Dünger hergestellt wird?", "Haber-Bosch-Verfahren"] ]},
+  { t: "Bio-logisch!", c: "#3DDC97", q: [
+    ["Welches ist das größte Tier der Welt?", "Der Blauwal"],
+    ["Welches Zellorganell wird „Kraftwerk der Zelle“ genannt?", "Mitochondrium"],
+    ["Welche Farbe hat die Haut eines Eisbären unter dem weißen Fell?", "Schwarz"],
+    ["Wie heißt der grüne Farbstoff in Pflanzenblättern?", "Chlorophyll"],
+    ["Welcher Mönch entdeckte mit Erbsen die Grundregeln der Vererbung?", "Gregor Mendel"] ]},
+  { t: "Google Maps offline", c: "#4FC3F7", q: [
+    ["Welcher Kontinent ist gleichzeitig ein einziges Land?", "Australien"],
+    ["Wie heißt die Hauptstadt von Australien?", "Canberra"],
+    ["Wie heißt die Hauptstadt von Kanada?", "Ottawa"],
+    ["Welches ist die größte Wüste der Welt?", "Die Antarktis"],
+    ["Welches Land hat die meisten Zeitzonen der Welt?", "Frankreich"] ]},
+  { t: "Zeitreise", c: "#C77DFF", q: [
+    ["Wie lange dauerte der Dreißigjährige Krieg?", "30 Jahre"],
+    ["In welchem Jahr fiel die Berliner Mauer?", "1989"],
+    ["Wie hieß der erste Bundeskanzler der Bundesrepublik Deutschland?", "Konrad Adenauer"],
+    ["Welcher Pharao wurde durch sein 1922 entdecktes, fast unberührtes Grab weltberühmt?", "Tutanchamun"],
+    ["In welchem Jahr veröffentlichte Martin Luther seine 95 Thesen?", "1517"] ]},
+  { t: "Sprachlos", c: "#FF5470", q: [
+    ["Wer im Glashaus sitzt, sollte nicht mit … werfen?", "Steinen"],
+    ["Wie nennt man Wörter mit gleicher Bedeutung – wie „Auto“ und „Wagen“?", "Synonyme"],
+    ["Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird – wie „Anna“?", "Palindrom"],
+    ["Welcher Fall steht in der Standardsprache nach „wegen“?", "Genitiv"],
+    ["Welches ist das längste Wort im Duden?", "Aufmerksamkeitsdefizit-Hyperaktivitätsstörung – Kraftfahrzeug-Haftpflichtversicherung gilt auch"] ]},
+  { t: "???", c: "#FFD34D", q: [
+    ["Welches Tier ist auf den deutschen 1-Euro-Münzen abgebildet?", "Der Adler"],
+    ["Schätzfrage: Wie viele Länder gehören zur Europäischen Union?", "27", "± 2"],
+    ["Schätzfrage: Wie hoch ist der Eiffelturm in Metern?", "ca. 330 m", "± 30 m"],
+    ["Welches Pokémon hat im Nationalen Pokédex die Nummer 001?", "Bisasam"],
+    ["Schätzfrage: Wie viele Kilometer ist der Mond von der Erde entfernt?", "ca. 384 000 km", "± 40 000 km"] ]}
+ ]},
+ { name: "Runde 2", values: [200, 400, 600, 800, 1000], cats: [
+  { t: "Explosiv!", c: "#FF7A3D", q: [
+    ["Welches Gas lässt eine geschüttelte Colaflasche beim Öffnen überschäumen?", "Kohlenstoffdioxid"],
+    ["Welcher Schwede erfand das Dynamit?", "Alfred Nobel"],
+    ["Wie heißt das Gasgemisch aus Wasserstoff und Sauerstoff, das beim Anzünden laut knallt?", "Knallgas"],
+    ["Welches Gas brachte 1937 das Luftschiff „Hindenburg“ zur Explosion?", "Wasserstoff"],
+    ["Welches Element färbt Feuerwerk leuchtend grün?", "Barium"] ]},
+  { t: "Körperwelten", c: "#3DDC97", q: [
+    ["Welches ist das größte Organ des Menschen?", "Die Haut"],
+    ["Schätzfrage: Wie viele Knochen hat ein erwachsener Mensch?", "206", "± 10"],
+    ["Wie viele Chromosomen hat eine normale menschliche Körperzelle?", "46"],
+    ["Wie heißt das eisenhaltige Protein, das in den roten Blutkörperchen Sauerstoff transportiert?", "Hämoglobin"],
+    ["Wie heißt der kleinste Knochen des Menschen?", "Steigbügel"] ]},
+  { t: "Landkarten-Lotto", c: "#4FC3F7", q: [
+    ["Welches ist der größte Ozean der Erde?", "Der Pazifik"],
+    ["Welches ist das kleinste Land der Welt?", "Vatikanstadt"],
+    ["Welcher Fluss führt das meiste Wasser auf der Welt?", "Der Amazonas"],
+    ["Welches Land besteht aus über 17 000 Inseln?", "Indonesien"],
+    ["Welcher See ist der tiefste der Welt?", "Baikalsee"] ]},
+  { t: "Geheimakte Geschichte", c: "#C77DFF", q: [
+    ["Welche Stadt war vor Berlin Hauptstadt der Bundesrepublik?", "Bonn"],
+    ["Wer erfand um 1450 in Mainz den Buchdruck mit beweglichen Buchstaben?", "Johannes Gutenberg"],
+    ["Wie hieß der erste Mensch im Weltall (1961)?", "Juri Gagarin"],
+    ["In welcher Stadt wurde 1914 der österreichische Thronfolger ermordet – der Auslöser des Ersten Weltkriegs?", "Sarajevo"],
+    ["Schätzfrage: In welchem Jahr wurde Rom der Sage nach gegründet?", "753 v. Chr.", "± 20 Jahre"] ]},
+  { t: "Wahl-o-Mat", c: "#FF5470", q: [
+    ["Wer ist das Staatsoberhaupt der Bundesrepublik Deutschland?", "Der Bundespräsident – auch der Name des Amtsinhabers zählt"],
+    ["In welcher Stadt sitzt das Bundesverfassungsgericht?", "Karlsruhe"],
+    ["Über welches Verfassungsorgan wirken die Bundesländer an der Gesetzgebung mit?", "Bundesrat"],
+    ["In welcher Stadt hat das Europäische Parlament seinen offiziellen Sitz?", "Straßburg"],
+    ["Wie viele Abgeordnete hat der Bundestag seit der Wahlrechtsreform?", "630"] ]},
+  { t: "???", c: "#FFD34D", q: [
+    ["Wie viele Felder hat ein Schachbrett?", "64"],
+    ["Wer malte die Mona Lisa?", "Leonardo da Vinci"],
+    ["Schätzfrage: Wie viele Minuten braucht das Licht von der Sonne bis zur Erde?", "ca. 8 Minuten", "± 1 Minute"],
+    ["Wie lauten die ersten drei Nachkommastellen der Kreiszahl π?", "3,141"],
+    ["Welches Fabeltier ist das Nationaltier von Schottland?", "Das Einhorn"] ]}
+ ]}
+];
+
+const COLORS = ["#FF7A3D", "#4FC3F7", "#2EE59D", "#A78BFA", "#FFD34D", "#FF4D6D"];
+const KEY = "jeopardy-jahresabschluss-v4";
+let S = null, cur = null, tmr = null, tleft = 0, judged = false, nTeams = 4;
+const $ = id => document.getElementById(id);
+const esc = t => { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); scrollTo(0, 0); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+
+/* ---------- Hintergrund: schwebende Atome ---------- */
+(function(){
+  const bg = $("bg");
+  const atom = c => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="7" fill="${c}"/>
+    <g class="orb"><ellipse cx="50" cy="50" rx="44" ry="15" fill="none" stroke="${c}" stroke-width="2"/><circle cx="94" cy="50" r="4" fill="${c}"/></g>
+    <g class="orb orb2"><ellipse cx="50" cy="50" rx="15" ry="44" fill="none" stroke="${c}" stroke-width="2"/><circle cx="50" cy="6" r="4" fill="${c}"/></g></svg>`;
+  [[6,12,110,"#9FD8FF"],[84,8,80,"#FFB48F"],[72,70,140,"#C4B5FD"],[12,74,90,"#9FD8FF"],[46,86,70,"#FFB48F"]].forEach(([x,y,s,c],i) => {
+    const d = document.createElement("div"); d.className = "atom";
+    d.style.cssText = `left:${x}vw;top:${y}vh;width:${s}px;height:${s}px;animation-delay:${-i*4}s`;
+    d.innerHTML = atom(c); bg.appendChild(d);
+  });
+  $("logoTiles").innerHTML = [["6","C","#2EE59D"],["8","O","#FF7A3D"],["1","H","#4FC3F7"],["?","!","#FFD34D"]]
+    .map(([n,s,c]) => `<div class="el" style="--c:${c}"><small>${n}</small>${s}</div>`).join("");
+})();
+
+
+/* ---------- Vollbild ---------- */
+const FS = {
+  el: () => document.fullscreenElement || document.webkitFullscreenElement,
+  on(){ const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+        if (f && !FS.el()) try{ const r = f.call(d); if (r && r.catch) r.catch(() => {}); }catch(e){} },
+  off(){ const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && FS.el()) try{ f.call(document); }catch(e){} },
+  toggle(){ FS.el() ? FS.off() : FS.on(); },
+  sync(){ document.querySelectorAll(".fsBtn").forEach(b => b.textContent = FS.el() ? "✕ Vollbild beenden" : "⛶ Vollbild"); }
+};
+document.querySelectorAll(".fsBtn").forEach(b => b.onclick = FS.toggle);
+document.addEventListener("fullscreenchange", FS.sync); document.addEventListener("webkitfullscreenchange", FS.sync);
+
+/* ---------- Start ---------- */
+function drawSeg(){
+  $("nSeg").innerHTML = "";
+  for (let n = 1; n <= 6; n++){
+    const b = document.createElement("button"); b.textContent = n; b.className = n === nTeams ? "on" : "";
+    b.onclick = () => { nTeams = n; drawSeg(); drawTeams(); }; $("nSeg").appendChild(b);
+  }
+}
+function drawTeams(){
+  const old = [...document.querySelectorAll(".trow input")].map(i => i.value);
+  $("teamInputs").innerHTML = "";
+  for (let i = 0; i < nTeams; i++)
+    $("teamInputs").insertAdjacentHTML("beforeend", `<div class="trow"><span class="tdot" style="--c:${COLORS[i]}"></span>
+      <input maxlength="22" placeholder="Teamname ${i + 1}" value="${esc(old[i] || "")}"></div>`);
+}
+drawSeg(); drawTeams();
+if (load()) $("resumeBtn").style.display = "";
+$("resumeBtn").onclick = () => { FS.on(); S = load(); if (!S.hist) S.hist = []; renderBoard(); show("board"); };
+$("startBtn").onclick = () => { FS.on();
+  const names = [...document.querySelectorAll(".trow input")].map((i, k) => i.value.trim() || `Team ${k + 1}`);
+  const doubles = ROUNDS.map(R => $("optDouble").checked ? [Math.floor(Math.random() * R.cats.length), 1 + Math.floor(Math.random() * 4)] : null);
+  S = { teams: names.map((n, i) => ({ name: n, color: COLORS[i], pts: 0 })), turn: 0, round: 0, used: {}, doubles, hist: [],
+        minus: $("optMinus").checked, time: +$("optTime").value, sound: $("optSound").checked };
+  save(); renderBoard(); show("board");
+};
+
+/* ---------- Board ---------- */
+function renderBoard(){
+  const R = ROUNDS[S.round];
+  $("roundLabel").textContent = R.name + (S.round === 1 ? " · doppelte Punkte" : "");
+  $("roundBtn").textContent = S.round === 0 ? "Runde 2 ▶" : "◀ Runde 1";
+  const g = $("grid");
+  g.style.gridTemplateColumns = `repeat(${R.cats.length},minmax(0,1fr))`;
+  g.style.gridTemplateRows = `minmax(7vh,auto) repeat(${R.values.length},minmax(0,1fr))`;
+  g.innerHTML = "";
+  R.cats.forEach(c => g.insertAdjacentHTML("beforeend", `<div class="cat" style="--c:${c.c}">${esc(c.t)}</div>`));
+  let nr = S.round * 30;
+  R.values.forEach((v, i) => R.cats.forEach((c, ci) => {
+    nr++;
+    const k = `${S.round}-${ci}-${i}`, u = S.used[k];
+    const el = document.createElement("button");
+    el.className = "tile" + (u ? " used" : ""); el.style.setProperty("--c", c.c);
+    el.innerHTML = `<small>${nr}</small>${v}` +
+      (u ? `<div class="mark"><b style="color:${u.ok ? "var(--grn)" : "var(--red)"}">${u.ok ? "✓" : "✗"}</b><span style="color:${u.color}">${esc(u.team)}</span></div>` : "");
+    if (!u) el.onclick = () => openQ(S.round, ci, i);
+    g.appendChild(el);
+  }));
+  renderScores();
+}
+function renderScores(){
+  const t = S.teams[S.turn];
+  $("turnChip").textContent = t.name; $("turnChip").style.setProperty("--c", t.color);
+  const mx = Math.max(500, ...S.teams.map(x => x.pts));
+  $("scores").innerHTML = "";
+  S.teams.forEach((tm, i) => {
+    const d = document.createElement("div");
+    d.className = "team" + (i === S.turn ? " on" : ""); d.style.setProperty("--c", tm.color);
+    d.innerHTML = `<div class="tube"><div class="liq" style="height:${Math.max(0, tm.pts) / mx * 100}%"></div></div>
+      <div style="min-width:0"><div class="tturn">${i === S.turn ? "AM ZUG" : ""}</div><div class="tname">${esc(tm.name)}</div><div class="tpts">${tm.pts}</div></div>`;
+    d.onclick = () => { S.turn = i; save(); renderScores(); };
+    $("scores").appendChild(d);
+  });
+  $("undoBtn").disabled = !S.hist.length;
+}
+$("roundBtn").onclick = () => { S.round = 1 - S.round; save(); renderBoard(); };
+let resetArmed = null;
+$("resetBtn").onclick = () => {
+  const b = $("resetBtn");
+  if (!resetArmed){ b.textContent = "Wirklich neu? Nochmal tippen"; b.classList.add("ora");
+    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = "⟲ Neu"; b.classList.remove("ora"); }, 3000); return; }
+  try{ localStorage.removeItem(KEY); }catch(e){} location.reload();
+};
+function undo(){
+  if (!S || !S.hist.length) return;
+  const h = S.hist.pop();
+  S.teams.forEach((t, i) => t.pts = h.pts[i]); S.turn = h.turn; delete S.used[h.key]; S.round = h.round;
+  save(); renderBoard(); show("board");
+}
+$("undoBtn").onclick = undo;
+
+/* ---------- Frage ---------- */
+const CIRC = 2 * Math.PI * 52;
+function openQ(r, c, i){
+  const R = ROUNDS[r], cat = R.cats[c], q = cat.q[i];
+  const dbl = S.doubles && S.doubles[r] && S.doubles[r][0] === c && S.doubles[r][1] === i;
+  cur = { r, c, i, val: R.values[i] * (dbl ? 2 : 1), q };
+  const t = S.teams[S.turn];
+  $("qcat").innerHTML = esc(cat.t) + (q[2] ? `<span class="badge">Schätzfrage</span>` : "");
+  $("qval").textContent = cur.val + " Punkte";
+  $("qteam").textContent = t.name; $("qteam").style.setProperty("--c", t.color);
+  $("qdbl").style.display = dbl ? "block" : "none";
+  $("qtext").textContent = q[0].replace(/^Schätzfrage: /, "");
+  $("qcard").className = "qcard glass"; $("result").style.display = "none";
+  ["rightBtn", "wrongBtn", "cancelBtn"].forEach(id => $(id).style.display = ""); $("nextBtn").style.display = "none";
+  $("ring").style.display = S.time ? "" : "none";
+  judged = false; show("question"); startTimer();
+}
+function startTimer(){
+  clearInterval(tmr);
+  const fg = $("ringFg"); fg.style.strokeDasharray = CIRC; $("ring").classList.remove("low");
+  if (!S.time) return;
+  tleft = S.time; fg.style.transition = "none"; fg.style.strokeDashoffset = 0; $("ringNum").textContent = tleft;
+  requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.transition = ""; }));
+  tmr = setInterval(() => {
+    tleft--;
+    fg.style.strokeDashoffset = CIRC * (1 - Math.max(tleft, 0) / S.time);
+    $("ringNum").textContent = Math.max(tleft, 0);
+    if (tleft <= 5) $("ring").classList.add("low");
+    if (tleft <= 0){ clearInterval(tmr); if (S.sound) beep(); }
+  }, 1000);
+}
+function beep(){
+  try{
+    const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.type = "sine"; o.frequency.value = 660; o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.4, a.currentTime + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .7); o.start(); o.stop(a.currentTime + .75);
+  }catch(e){}
+}
+function judge(ok){
+  if (judged) return; judged = true; clearInterval(tmr);
+  const t = S.teams[S.turn];
+  S.hist.push({ pts: S.teams.map(x => x.pts), turn: S.turn, key: `${cur.r}-${cur.c}-${cur.i}`, round: cur.r });
+  const delta = ok ? cur.val : (S.minus ? -Math.round(cur.val / 2) : 0);
+  t.pts += delta;
+  S.used[`${cur.r}-${cur.c}-${cur.i}`] = { team: t.name, color: t.color, ok };
+  S.turn = (S.turn + 1) % S.teams.length;
+  save();
+  const q = cur.q;
+  $("rBig").textContent = ok ? `Richtig! +${delta}` : `Leider falsch ${delta < 0 ? delta : ""}`;
+  $("rBig").style.color = ok ? "var(--grn)" : "var(--red)";
+  $("rLbl").textContent = ok ? "" : "Die richtige Antwort";
+  $("rSol").textContent = q[1]; $("rSol").style.fontSize = ok ? "clamp(16px,min(1.8vw,3.4vh),30px)" : "";
+  $("rSol").style.color = ok ? "var(--mut)" : "#fff";
+  $("rTol").textContent = q[2] ? `Toleranz ${q[2]}` : "";
+  $("result").style.display = "flex";
+  $("qcard").classList.add(ok ? "ok" : "no");
+  ["rightBtn", "wrongBtn", "cancelBtn"].forEach(id => $(id).style.display = "none");
+  $("ring").style.display = "none"; $("nextBtn").style.display = "";
+  if (ok) confetti(t.color); else { $("qcard").classList.remove("shake"); void $("qcard").offsetWidth; $("qcard").classList.add("shake"); }
+}
+function next(){ renderBoard(); show("board"); }
+$("rightBtn").onclick = () => judge(true);
+$("wrongBtn").onclick = () => judge(false);
+$("nextBtn").onclick = next;
+$("cancelBtn").onclick = () => { clearInterval(tmr); show("board"); };
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); undo(); return; }
+  if (e.key.toLowerCase() === "v" && !(e.target instanceof HTMLInputElement)){ FS.toggle(); return; }
+  if (!$("question").classList.contains("active")) return;
+  const k = e.key.toLowerCase();
+  if (!judged && k === "r") judge(true);
+  else if (!judged && k === "f") judge(false);
+  else if (judged && (k === "enter" || k === " ")){ e.preventDefault(); next(); }
+  else if (!judged && k === "escape"){ clearInterval(tmr); show("board"); }
+});
+
+/* ---------- Konfetti ---------- */
+const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = null;
+function sizeCv(){ cv.width = innerWidth; cv.height = innerHeight; } addEventListener("resize", sizeCv); sizeCv();
+function confetti(col, n = 170){
+  const cols = [col, "#FFD34D", "#4FC3F7", "#2EE59D", "#FFFFFF", "#A78BFA"];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2, y: innerHeight * .5, vx: (Math.random() - .5) * 20, vy: -Math.random() * 18 - 6,
+    s: 5 + Math.random() * 7, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - .5) * .3, life: 0 });
+  if (!raf) loop();
+}
+function loop(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; p.life++;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s / 1.6); cx.restore(); });
+  parts = parts.filter(p => p.y < cv.height + 40 && p.life < 240);
+  raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), null);
+}
+
+/* ---------- Siegerehrung ---------- */
+$("endBtn").onclick = () => {
+  const rank = [...S.teams].sort((a, b) => b.pts - a.pts);
+  const order = [1, 0, 2].filter(k => rank[k]);
+  const H = { 0: "36vh", 1: "28vh", 2: "22vh" };
+  $("podium").innerHTML = order.map(k => `<div class="pod" style="--c:${rank[k].color};height:${H[k]}">
+      <div class="pl">${k + 1}</div><div class="nm">${esc(rank[k].name)}</div><div class="pt">${rank[k].pts}</div></div>`).join("");
+  $("rest").innerHTML = rank.slice(3).map((t, i) => `${i + 4}. ${esc(t.name)} – ${t.pts} Punkte`).join(" · ");
+  show("end");
+  setTimeout(() => confetti(rank[0].color, 260), 300); setTimeout(() => confetti(rank[0].color, 200), 1100);
+};
+$("backBtn").onclick = () => { renderBoard(); show("board"); };
+</script>
+</body>
+</html>
